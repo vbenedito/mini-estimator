@@ -1,0 +1,25 @@
+[project]
+name = "mini-estimator"
+version = "0.1.0"
+description = "AI agent that turns a home remodeling scope into a structured cost estimate."
+requires-python = ">=3.12"
+dependencies = [
+    "langfuse>=5.3.0",
+    "langgraph>=1.3.4",
+    "ollama>=0.6.5",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
