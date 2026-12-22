@@ -14,6 +14,9 @@ Full context: `docs/PROJECT.md`. Plan: `docs/ROADMAP.md`. Decisions: `docs/decis
 - After each change: explain the key concept (e.g. "what is a LangGraph node"), in simple terms.
 - Talk to Vinicius in **Portuguese**. Write code, comments, docs and commits in **English** (this is a portfolio repo).
 - Work in **small sessions**: one roadmap session per chat window. Do not start the next session's work.
+- Inside a session, deliver in **small pieces** (e.g. models only, then stop). For each piece explain
+  **why** it exists and why this design, with extra depth on AI-engineering topics (evals, guardrails,
+  tracing, structured outputs). Wait for Vinicius's OK before the next piece.
 - Exception: the web screen (`web/`) is built entirely by the agent. Keep frontend explanations short; the learning focus is Python, agents, evals and tracing.
 - If something is unclear or a decision is not in `docs/decisions/`, ask before choosing.
 

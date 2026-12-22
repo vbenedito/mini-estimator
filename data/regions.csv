@@ -1,0 +1,7 @@
+key,city,state,state_name,cost_index,aliases
+denver_co,Denver,CO,Colorado,1.05,
+austin_tx,Austin,TX,Texas,0.95,
+phoenix_az,Phoenix,AZ,Arizona,0.92,
+chicago_il,Chicago,IL,Illinois,1.10,
+new_york_ny,New York,NY,New York,1.40,nyc|new york city|manhattan
+san_francisco_ca,San Francisco,CA,California,1.45,sf|san fran

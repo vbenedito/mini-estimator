@@ -1,30 +1,39 @@
 # Handoff
 
 ## Current state
-- S00 (conventions) and S01 (environment) done.
-- uv project (Python 3.12), deps installed, layout in place. `uv run pytest` passes (4 tests).
+- S00 (conventions), S01 (environment) and S02 (domain models + pricing data) done.
 - Model: `qwen3:8b` via Ollama, tool calling verified (ADR 0002). Use `think=False` by default.
-- Langfuse cloud works: `uv run python scripts/hello_trace.py` sends a traced Ollama call.
-  `.env` is filled by Vinicius (US region, `LANGFUSE_BASE_URL`).
-- No domain code yet: `src/mini_estimator/` only has `__init__.py`.
+- Langfuse cloud works (`scripts/hello_trace.py`). `.env` is filled by Vinicius (US region).
+- Domain code in `src/mini_estimator/`:
+  - `models.py`: `Scope`, `CatalogItem`, `LineItem`, `Estimate`, enums `Unit`, `Category`.
+    Money is `Decimal`; totals are computed fields (the LLM never writes them).
+  - `regions.py`: `load_regions()`, `normalize_region(text)` -> key like `denver_co`,
+    raises `UnknownRegionError` (message lists known keys).
+  - `pricing_data.py`: `load_catalog()`, `build_database()`.
+- Data: `data/catalog.csv` (31 items), `data/regions.csv` (6 regions). Synthetic.
+  `data/pricing.db` is git-ignored: build it with `uv run python scripts/build_pricing_db.py`.
+  Tables: `regions`, `catalog_items`, `unit_costs(item_code, region_key, unit_cost_cents)`.
+- `uv run pytest`: 39 passing. Decisions in ADR 0005.
 
 ## Notes for the next agent
-- `scripts/` holds one-off checks; `tests/` can import them (pytest `pythonpath = ["scripts"]`).
-- The model may add a state to region names ("Denver" -> "Denver, CO"). Keep this in mind when designing
-  region keys in the pricing data (S02) and tool inputs (S03).
+- Working mode (see AGENTS.md): small pieces, explain the "why" of each, wait for Vinicius's OK.
+  He wants to learn AI engineering, not just receive code.
+- Prices are stored as integer cents; convert to `Decimal` (`Decimal(cents) / 100`) when reading.
+- Tool inputs from the LLM may say "Denver, CO": always go through `normalize_region()`.
 
 ## Prompt for the next window
 ```
 We are working on ~/projects/mini-estimator. Read AGENTS.md and docs/HANDOFF.md first, and follow them.
 
-Task: session S02 (Domain models + synthetic pricing data) from docs/ROADMAP.md.
-- Pydantic models in src/mini_estimator/: Scope (the user's remodeling request), LineItem, Estimate.
-  Propose the fields first and wait for my OK before writing code.
-- Synthetic pricing data in SQLite under data/: unit costs per item and region, plus a small item catalog.
-  A script that (re)builds the database from a readable source file (CSV or Python), so the data is reproducible.
-  Think about region normalization (the model writes "Denver, CO" for "Denver").
-- Unit tests for model validation and for the data build.
-- Do not build tools or the agent yet (that is S03/S04).
+Task: session S03 (Tools as plain Python functions + unit tests) from docs/ROADMAP.md.
+- Plain Python functions the agent will call later, using the S02 models and data:
+  get_unit_cost(item_code, region), search/list catalog items if needed, quantity helpers
+  (e.g. wall area from room size), apply markup / build an Estimate.
+- Regions go through normalize_region(); prices come from data/pricing.db.
+- Errors must be clear enough for an LLM to self-correct.
+- Propose the tool list and signatures first, and explain why each tool exists, before writing code.
+- No LLM or agent yet (that is S04).
 
-Explain each step to me in Portuguese as we go. Finish with the end-of-session ritual from AGENTS.md.
+Go in small pieces, explain each one to me in Portuguese, and wait for my OK between pieces.
+Finish with the end-of-session ritual from AGENTS.md.
 ```
