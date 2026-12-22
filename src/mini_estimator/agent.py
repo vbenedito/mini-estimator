@@ -1,0 +1,192 @@
+"""The agent: an LLM that chooses tools in a loop until it has built an estimate.
+
+    START -> agent -> tools -> agent -> tools -> ... -> END
+
+The LLM decides which tool to call. This code decides when the run is over:
+- COMPLETED: build_estimate succeeded.
+- NO_TOOL_CALL: the LLM answered with text only. Recorded as a failure, not retried.
+- STEP_LIMIT: MAX_LLM_CALLS was reached without an estimate.
+"""
+
+from collections.abc import Callable
+from enum import StrEnum
+from functools import wraps
+from typing import Annotated, Any, Literal, TypedDict
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolCall, ToolMessage
+from langchain_core.tools import BaseTool, StructuredTool
+from langfuse import get_client
+from langfuse.langchain import CallbackHandler
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.graph.state import CompiledStateGraph
+from pydantic import BaseModel
+from pydantic_core import to_json
+
+from mini_estimator import tools
+from mini_estimator.llm import get_chat_model
+from mini_estimator.models import Estimate, Scope
+
+MAX_LLM_CALLS = 10  # a first guess, to adjust after reading real traces
+
+SYSTEM_PROMPT = """\
+You estimate the cost of home remodeling work in the United States.
+Turn the user's scope into an estimate by calling the tools.
+
+Rules:
+- Find item codes with list_catalog_items. Never invent a code.
+- When a quantity depends on the size of a room, get it from a room quantities tool.
+- Include only the work the scope asks for.
+- Report everything you assumed in the assumptions of build_estimate.
+- If a tool returns an error, fix the input and call it again.
+- Finish by calling build_estimate. Do not answer with text.
+"""
+
+TOOL_FUNCTIONS: list[Callable[..., Any]] = [
+    tools.list_catalog_items,
+    tools.get_unit_cost,
+    tools.room_quantities,
+    tools.room_quantities_from_area,
+    tools.build_estimate,
+]
+
+
+class AgentState(TypedDict):
+    """The memory of one run. Each node returns only the fields it changes."""
+
+    messages: Annotated[list[AnyMessage], add_messages]  # new messages are appended, not replaced
+    estimate: Estimate | None
+    llm_calls: int
+
+
+class StopReason(StrEnum):
+    COMPLETED = "completed"
+    NO_TOOL_CALL = "no_tool_call"
+    STEP_LIMIT = "step_limit"
+
+
+class AgentResult(BaseModel):
+    """How a run ended. estimate is None unless stop_reason is COMPLETED."""
+
+    estimate: Estimate | None
+    stop_reason: StopReason
+    llm_calls: int
+    trace_id: str | None = None  # finds this run in Langfuse
+
+
+def build_graph(model: BaseChatModel) -> CompiledStateGraph:
+    """Wire the two nodes and the rules that choose the next one."""
+    agent_tools = {f.__name__: _as_agent_tool(f) for f in TOOL_FUNCTIONS}
+    model_with_tools = model.bind_tools(list(agent_tools.values()))
+
+    def agent_node(state: AgentState) -> dict[str, Any]:
+        """Send the whole conversation to the LLM and store its answer."""
+        answer = model_with_tools.invoke(state["messages"])
+        return {"messages": [answer], "llm_calls": state["llm_calls"] + 1}
+
+    def tools_node(state: AgentState) -> dict[str, Any]:
+        """Run every tool the LLM asked for. Keep the Estimate object if one was built."""
+        update: dict[str, Any] = {"messages": []}
+        for call in _tool_calls(state):
+            message = _run_tool(call, agent_tools)
+            update["messages"].append(message)
+            if isinstance(message.artifact, Estimate):
+                update["estimate"] = message.artifact
+        return update
+
+    graph = StateGraph(AgentState)
+    graph.add_node("agent", agent_node)
+    graph.add_node("tools", tools_node)
+    graph.add_edge(START, "agent")
+    graph.add_conditional_edges("agent", _after_agent)
+    graph.add_conditional_edges("tools", _after_tools)
+    return graph.compile()
+
+
+def run_agent(scope: Scope, model: BaseChatModel | None = None) -> AgentResult:
+    """Run the agent on one scope, as one trace in Langfuse.
+
+    Setup errors (missing database, unknown model) are raised.
+    Short scripts must call langfuse.get_client().flush() before they exit.
+    """
+    graph = build_graph(model or get_chat_model())
+    initial_state = AgentState(
+        messages=[
+            SystemMessage(SYSTEM_PROMPT),
+            HumanMessage(f"Region: {scope.region}\nScope: {scope.description}"),
+        ],
+        estimate=None,
+        llm_calls=0,
+    )
+    langfuse = get_client()
+    # The root of the trace. The handler nests every node, LLM call and tool call under it.
+    with langfuse.start_as_current_observation(
+        name="estimate", as_type="agent", input=scope.model_dump()
+    ) as root:
+        state = graph.invoke(initial_state, config={"callbacks": [CallbackHandler()]})
+        result = AgentResult(
+            estimate=state["estimate"],
+            stop_reason=_stop_reason(state),
+            llm_calls=state["llm_calls"],
+            trace_id=langfuse.get_current_trace_id(),
+        )
+        root.update(
+            output=result.model_dump(mode="json", include={"estimate"}),
+            metadata={"stop_reason": result.stop_reason.value, "llm_calls": result.llm_calls},
+        )
+    return result
+
+
+def _after_agent(state: AgentState) -> Literal["tools", "__end__"]:
+    return "tools" if _tool_calls(state) else END
+
+
+def _after_tools(state: AgentState) -> Literal["agent", "__end__"]:
+    if state["estimate"] is not None or state["llm_calls"] >= MAX_LLM_CALLS:
+        return END
+    return "agent"
+
+
+def _stop_reason(state: AgentState) -> StopReason:
+    if state["estimate"] is not None:
+        return StopReason.COMPLETED
+    # A run that ends right after the agent node still has the LLM's answer as its last message.
+    if isinstance(state["messages"][-1], AIMessage):
+        return StopReason.NO_TOOL_CALL
+    return StopReason.STEP_LIMIT
+
+
+def _tool_calls(state: AgentState) -> list[ToolCall]:
+    last = state["messages"][-1]
+    return last.tool_calls if isinstance(last, AIMessage) else []
+
+
+def _as_agent_tool(function: Callable[..., Any]) -> BaseTool:
+    """Wrap a plain function so that it returns two things: JSON and the original object.
+
+    The JSON (content) is what the LLM and the trace see. The object (artifact) stays in our code.
+    """
+
+    @wraps(function)  # keeps the name, signature and docstring, which become the LLM's schema
+    def with_json(*args: Any, **kwargs: Any) -> tuple[str, Any]:
+        result = function(*args, **kwargs)
+        return to_json(result).decode(), result
+
+    return StructuredTool.from_function(with_json, response_format="content_and_artifact")
+
+
+def _run_tool(call: ToolCall, agent_tools: dict[str, BaseTool]) -> ToolMessage:
+    """Run one tool call and return the message for the LLM.
+
+    ValueError means wrong input: the LLM reads the message and can try again.
+    Any other error is our problem, not the LLM's, so it is not caught and stops the run.
+    """
+    try:
+        if call["name"] not in agent_tools:
+            raise ValueError(f"Unknown tool {call['name']!r}. Available: {', '.join(agent_tools)}.")
+        return agent_tools[call["name"]].invoke(call)
+    except ValueError as error:
+        return ToolMessage(
+            f"Error: {error}", tool_call_id=call["id"], name=call["name"], status="error"
+        )
