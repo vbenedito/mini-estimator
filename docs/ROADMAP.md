@@ -6,8 +6,8 @@ One session = one chat window. Check items as they are done.
 - [x] S00 Project conventions for AI-maintained repo (AGENTS.md, docs, ADRs, handoff)
 - [x] S01 Environment: git init, uv project, Python version, deps, folder layout, .env, Ollama model check, Langfuse "hello trace"
 - [x] S02 Domain models (Pydantic: Scope, LineItem, Estimate) + synthetic pricing data in SQLite
-- [ ] S03 Tools as plain Python functions + unit tests (`get_unit_cost`, quantity helpers, `apply_markup`; reuse `normalize_region` and `pricing.db`)
-- [ ] S04 LangGraph agent v0 using the tools, traced in Langfuse
+- [x] S03 Tools as plain Python functions + unit tests (catalog list, unit cost, room quantities, build estimate; see ADR 0006)
+- [ ] S04 `llm.py` (provider-agnostic) + LangGraph agent v0 using the five tools, traced in Langfuse
 - [ ] S05 Item catalog search (simple retrieval) wired into the agent
 
 ## Week 2 - Evals and baseline
