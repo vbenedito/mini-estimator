@@ -1,32 +1,32 @@
-code,name,category,unit,base_cost
-DEM-FLOOR,Remove existing flooring,demolition,sq_ft,2.00
-DEM-TILE-WALL,Remove wall tile,demolition,sq_ft,3.50
-DEM-CAB,Remove cabinets,demolition,linear_ft,15.00
-DEM-DUMP,Debris haul-away (dumpster),demolition,each,450.00
-FLR-TILE-CER,Ceramic floor tile installed,flooring,sq_ft,12.00
-FLR-TILE-POR,Porcelain floor tile installed,flooring,sq_ft,15.00
-FLR-LVP,Luxury vinyl plank installed,flooring,sq_ft,7.00
-FLR-HWD-OAK,Oak hardwood flooring installed,flooring,sq_ft,14.00
-FLR-CARPET,Carpet installed,flooring,sq_ft,5.00
-FLR-BASE,Baseboard installed,flooring,linear_ft,6.00
-PNT-WALL,Interior wall paint (2 coats),painting,sq_ft,3.00
-PNT-CEIL,Ceiling paint (2 coats),painting,sq_ft,3.50
-PNT-TRIM,Trim painting,painting,linear_ft,2.50
-PNT-DOOR,Interior door painting,painting,each,120.00
-PLB-TOILET,Toilet replacement,plumbing,each,550.00
-PLB-SINK-BATH,Bathroom sink and faucet installed,plumbing,each,650.00
-PLB-SINK-KIT,Kitchen sink and faucet installed,plumbing,each,900.00
-PLB-VANITY,36 in vanity installed,plumbing,each,1200.00
-PLB-TUB,Bathtub replacement,plumbing,each,2200.00
-PLB-SHOWER-VALVE,Shower valve replacement,plumbing,each,450.00
-PLB-LABOR,Plumber labor,plumbing,hour,110.00
-ELC-OUTLET,Standard outlet replacement,electrical,each,150.00
-ELC-GFCI,GFCI outlet installed,electrical,each,220.00
-ELC-LIGHT,Light fixture installed,electrical,each,250.00
-ELC-FAN,Bathroom exhaust fan installed,electrical,each,400.00
-ELC-LABOR,Electrician labor,electrical,hour,120.00
-CAB-BASE,Base cabinets installed,cabinets,linear_ft,350.00
-CAB-WALL,Wall cabinets installed,cabinets,linear_ft,300.00
-CTR-QUARTZ,Quartz countertop installed,countertops,sq_ft,75.00
-CTR-GRANITE,Granite countertop installed,countertops,sq_ft,65.00
-CTR-LAMINATE,Laminate countertop installed,countertops,sq_ft,30.00
+code,name,category,unit,base_cost,aliases
+DEM-FLOOR,Remove existing flooring,demolition,sq_ft,2.00,demo;demolish;tear out;rip out;pull up;carpet removal;tile removal
+DEM-TILE-WALL,Remove wall tile,demolition,sq_ft,3.50,demo;demolish;tear out;rip out;tile removal
+DEM-CAB,Remove cabinets,demolition,linear_ft,15.00,demo;demolish;tear out;rip out;cabinet removal
+DEM-DUMP,Debris haul-away (dumpster),demolition,each,450.00,junk removal;waste disposal;hauling
+FLR-TILE-CER,Ceramic floor tile installed,flooring,sq_ft,12.00,tiling
+FLR-TILE-POR,Porcelain floor tile installed,flooring,sq_ft,15.00,tiling
+FLR-LVP,Luxury vinyl plank installed,flooring,sq_ft,7.00,LVP;LVT;vinyl flooring
+FLR-HWD-OAK,Oak hardwood flooring installed,flooring,sq_ft,14.00,wood flooring;wooden floor;timber
+FLR-CARPET,Carpet installed,flooring,sq_ft,5.00,rug
+FLR-BASE,Baseboard installed,flooring,linear_ft,6.00,skirting board;base molding;base board
+PNT-WALL,Interior wall paint (2 coats),painting,sq_ft,3.00,repaint;painting
+PNT-CEIL,Ceiling paint (2 coats),painting,sq_ft,3.50,repaint;painting
+PNT-TRIM,Trim painting,painting,linear_ft,2.50,repaint;molding;millwork
+PNT-DOOR,Interior door painting,painting,each,120.00,repaint
+PLB-TOILET,Toilet replacement,plumbing,each,550.00,commode;WC;water closet
+PLB-SINK-BATH,Bathroom sink and faucet installed,plumbing,each,650.00,basin;lavatory;tap
+PLB-SINK-KIT,Kitchen sink and faucet installed,plumbing,each,900.00,tap
+PLB-VANITY,36 in vanity installed,plumbing,each,1200.00,bathroom vanity;sink cabinet
+PLB-TUB,Bathtub replacement,plumbing,each,2200.00,bath tub;tub
+PLB-SHOWER-VALVE,Shower valve replacement,plumbing,each,450.00,shower mixer
+PLB-LABOR,Plumber labor,plumbing,hour,110.00,plumbing work
+ELC-OUTLET,Standard outlet replacement,electrical,each,150.00,receptacle;plug;power point
+ELC-GFCI,GFCI outlet installed,electrical,each,220.00,receptacle;plug;ground fault
+ELC-LIGHT,Light fixture installed,electrical,each,250.00,lighting;chandelier;sconce
+ELC-FAN,Bathroom exhaust fan installed,electrical,each,400.00,bath fan;extractor;vent
+ELC-LABOR,Electrician labor,electrical,hour,120.00,wiring;electrical work
+CAB-BASE,Base cabinets installed,cabinets,linear_ft,350.00,cupboard;cabinetry
+CAB-WALL,Wall cabinets installed,cabinets,linear_ft,300.00,cupboard;cabinetry
+CTR-QUARTZ,Quartz countertop installed,countertops,sq_ft,75.00,counter;counter top;worktop
+CTR-GRANITE,Granite countertop installed,countertops,sq_ft,65.00,counter;counter top;worktop
+CTR-LAMINATE,Laminate countertop installed,countertops,sq_ft,30.00,counter;counter top;worktop;formica

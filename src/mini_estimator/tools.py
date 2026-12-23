@@ -22,15 +22,17 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel, Field
 
-from mini_estimator.models import CatalogItem, Category, Estimate, LineItem, Unit, to_cents
+from mini_estimator.models import CatalogItem, Estimate, LineItem, Unit, to_cents
 from mini_estimator.pricing_data import PRICING_DB
 from mini_estimator.regions import normalize_region
+from mini_estimator.search import search
 
 
 LengthUnit = Literal["ft", "m"]
 METERS_PER_FOOT = Decimal("0.3048")  # exact, by definition
 DEFAULT_HEIGHT_FT = Decimal("8")
 DEFAULT_MARKUP_PCT = Decimal("0.20")  # a starting point we chose, not market data
+MAX_SEARCH_RESULTS = 5
 
 
 class UnitCost(BaseModel):
@@ -53,6 +55,13 @@ class RoomQuantities(BaseModel):
     assumptions: list[str] = Field(description="Copy these into the estimate.")
 
 
+class CatalogSearchResult(BaseModel):
+    """Candidates for one query. Finding nothing is a valid answer, not an error."""
+
+    items: list[CatalogItem]
+    note: str | None = Field(default=None, description="What to do when nothing was found.")
+
+
 class ItemQuantity(BaseModel):
     """What the LLM decides for each line: which item and how much. No price, on purpose."""
 
@@ -71,15 +80,7 @@ class UnknownItemError(ValueError):
         )
         super().__init__(
             f"Unknown item code {item_code!r}. {hint} "
-            "Call list_catalog_items to see the valid codes."
-        )
-
-
-class UnknownCategoryError(ValueError):
-    def __init__(self, category: str) -> None:
-        super().__init__(
-            f"Unknown category {category!r}. Valid categories: {', '.join(Category)}. "
-            "Omit the category to list every item."
+            "Call search_catalog to find the valid codes."
         )
 
 
@@ -111,22 +112,28 @@ def _pricing_db() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def list_catalog_items(category: Category | None = None) -> list[CatalogItem]:
-    """List the items we can price, with their exact codes and units. Prices are not included.
+def search_catalog(query: str) -> CatalogSearchResult:
+    """Find catalog items by keywords. Returns up to 5 candidates, best match first.
+
+    A candidate shares words with the query, but it may still be the wrong item: check its name.
 
     Args:
-        category: Only list this category. Omit it to list the whole catalog.
+        query: One piece of work in a few words, e.g. "vinyl floor" or "remove cabinets".
     """
-    query, params = "SELECT code, name, category, unit FROM catalog_items", ()
-    if category is not None:
-        try:
-            category = Category(category)  # type hints are not checked when the LLM calls us
-        except ValueError:
-            raise UnknownCategoryError(category) from None
-        query, params = f"{query} WHERE category = ?", (category,)
     with _pricing_db() as conn:
-        rows = conn.execute(f"{query} ORDER BY category, code", params).fetchall()
-    return [CatalogItem.model_validate(dict(row)) for row in rows]
+        rows = conn.execute("SELECT code, name, category, unit, aliases FROM catalog_items").fetchall()
+    items = {row["code"]: CatalogItem.model_validate(dict(row)) for row in rows}
+    documents = {row["code"]: f"{row['name']} {row['category']} {row['aliases']}" for row in rows}
+    codes = search(query, documents, limit=MAX_SEARCH_RESULTS)
+    if not codes:
+        return CatalogSearchResult(
+            items=[],
+            note=(
+                f"No catalog item matches {query!r}. Try other words. If nothing fits, "
+                "leave this work out and say so in the assumptions."
+            ),
+        )
+    return CatalogSearchResult(items=[items[code] for code in codes])
 
 
 def get_unit_cost(item_code: str, region: str) -> UnitCost:

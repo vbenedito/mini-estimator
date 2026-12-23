@@ -70,7 +70,7 @@ def pricing_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_the_run_ends_when_the_estimate_is_built() -> None:
     model = ScriptedModel(
         script=[
-            calls(("list_catalog_items", {"category": "flooring"})),
+            calls(("search_catalog", {"query": "ceramic floor"})),
             calls(("room_quantities", {"length": 10, "width": 8, "unit": "ft"})),
             estimate_call(),
         ]
@@ -100,7 +100,7 @@ def test_the_llm_sees_the_result_of_its_tool_call() -> None:
 
 def test_every_tool_call_in_one_answer_gets_a_result() -> None:
     both = calls(
-        ("list_catalog_items", {"category": "flooring"}),
+        ("search_catalog", {"query": "ceramic floor"}),
         ("room_quantities", {"length": 10, "width": 8, "unit": "ft"}),
     )
     model = ScriptedModel(script=[both, estimate_call()])
@@ -113,7 +113,7 @@ def test_every_tool_call_in_one_answer_gets_a_result() -> None:
     [
         (estimate_call("FLR-TILE"), "Did you mean"),  # our own ValueError
         (calls(("room_quantities", {"length": 10})), "width"),  # argument missing
-        (calls(("search_web", {})), "Available: list_catalog_items"),  # tool does not exist
+        (calls(("search_web", {})), "Available: search_catalog"),  # tool does not exist
     ],
 )
 def test_the_llm_reads_the_error_and_can_recover(bad_call: AIMessage, hint: str) -> None:

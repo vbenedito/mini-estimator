@@ -35,7 +35,7 @@ You estimate the cost of home remodeling work in the United States.
 Turn the user's scope into an estimate by calling the tools.
 
 Rules:
-- Find item codes with list_catalog_items. Never invent a code.
+- Find item codes with search_catalog, one search per piece of work. Never invent a code.
 - When a quantity depends on the size of a room, get it from a room quantities tool.
 - Include only the work the scope asks for.
 - Report everything you assumed in the assumptions of build_estimate.
@@ -44,7 +44,7 @@ Rules:
 """
 
 TOOL_FUNCTIONS: list[Callable[..., Any]] = [
-    tools.list_catalog_items,
+    tools.search_catalog,
     tools.get_unit_cost,
     tools.room_quantities,
     tools.room_quantities_from_area,

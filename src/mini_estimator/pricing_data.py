@@ -34,7 +34,8 @@ CREATE TABLE catalog_items (
     name            TEXT NOT NULL,
     category        TEXT NOT NULL,
     unit            TEXT NOT NULL,
-    base_cost_cents INTEGER NOT NULL CHECK (base_cost_cents > 0)
+    base_cost_cents INTEGER NOT NULL CHECK (base_cost_cents > 0),
+    aliases         TEXT NOT NULL
 );
 CREATE TABLE unit_costs (
     item_code       TEXT NOT NULL REFERENCES catalog_items(code),
@@ -46,9 +47,10 @@ CREATE TABLE unit_costs (
 
 
 class PricedItem(CatalogItem):
-    """A catalog item plus its national base cost (only used while building)."""
+    """A catalog item plus what the LLM never sees: its national base cost and its search aliases."""
 
     base_cost: Decimal
+    aliases: str = ""  # other names people use, separated by ";"
 
 
 def load_catalog(path: Path = CATALOG_CSV) -> list[PricedItem]:
@@ -82,8 +84,11 @@ def build_database(
             [(r.key, r.city, r.state, str(r.cost_index)) for r in regions],
         )
         conn.executemany(
-            "INSERT INTO catalog_items VALUES (?, ?, ?, ?, ?)",
-            [(i.code, i.name, i.category, i.unit, to_int_cents(i.base_cost)) for i in items],
+            "INSERT INTO catalog_items VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                (i.code, i.name, i.category, i.unit, to_int_cents(i.base_cost), i.aliases)
+                for i in items
+            ],
         )
         conn.executemany(
             "INSERT INTO unit_costs VALUES (?, ?, ?)",

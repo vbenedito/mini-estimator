@@ -1,6 +1,6 @@
 # ADR 0006 - Agent tools
 
-Status: accepted (2026-12-22)
+Status: accepted (2026-12-22). `list_catalog_items` was replaced by `search_catalog` in ADR 0008.
 
 ## Decisions
 1. **Five tools**, plain Python functions in `src/mini_estimator/tools.py`, with no LangGraph or LLM code:

@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from mini_estimator import tools
-from mini_estimator.models import Category, Unit
+from mini_estimator.models import Unit
 from mini_estimator.pricing_data import build_database, load_catalog
 from mini_estimator.regions import UnknownRegionError
 from mini_estimator.tools import (
@@ -14,13 +14,12 @@ from mini_estimator.tools import (
     ItemQuantity,
     InvalidMeasurementError,
     PricingDatabaseMissingError,
-    UnknownCategoryError,
     UnknownItemError,
     build_estimate,
     get_unit_cost,
-    list_catalog_items,
     room_quantities,
     room_quantities_from_area,
+    search_catalog,
 )
 
 
@@ -83,36 +82,14 @@ def test_signature_exposes_only_what_the_llm_should_fill() -> None:
     assert list(inspect.signature(get_unit_cost).parameters) == ["item_code", "region"]
 
 
-def test_catalog_lists_every_item_by_default() -> None:
-    assert {i.code for i in list_catalog_items()} == {i.code for i in load_catalog()}
-
-
-@pytest.mark.parametrize("category", list(Category))
-def test_catalog_filter_returns_only_that_category(category: Category) -> None:
-    expected = {i.code for i in load_catalog() if i.category == category}
-    items = list_catalog_items(category)
-    assert expected, f"no items in {category}: the LLM would be offered an empty category"
-    assert {i.code for i in items} == expected
-
-
-def test_category_accepts_plain_text_because_the_llm_sends_text() -> None:
-    assert list_catalog_items("painting") == list_catalog_items(Category.PAINTING)  # type: ignore[arg-type]
-
-
-def test_unknown_category_lists_valid_ones() -> None:
-    with pytest.raises(UnknownCategoryError, match="flooring") as error:
-        list_catalog_items("tiles")  # type: ignore[arg-type]
-    assert "'tiles'" in str(error.value)
-
-
-def test_every_listed_code_has_a_price() -> None:
-    """The two tools must agree: a code we offer can always be priced."""
-    for item in list_catalog_items():
+def test_every_catalog_code_has_a_price() -> None:
+    """The two tools must agree: a code the search can return can always be priced."""
+    for item in load_catalog():
         assert get_unit_cost(item.code, "Denver").unit == item.unit
 
 
-def test_unknown_item_error_points_to_the_catalog_tool() -> None:
-    with pytest.raises(UnknownItemError, match=list_catalog_items.__name__):
+def test_unknown_item_error_points_to_the_search_tool() -> None:
+    with pytest.raises(UnknownItemError, match=search_catalog.__name__):
         get_unit_cost("FLR-CERAMIC-TILE", "Denver")
 
 
