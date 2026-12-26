@@ -52,7 +52,7 @@ def make_result(
         markup_pct=Decimal(markup),
         assumptions=list(assumptions),
     )
-    return AgentResult(estimate=estimate, stop_reason=StopReason.COMPLETED, llm_calls=3)
+    return AgentResult(estimate=estimate, stop_reason=StopReason.COMPLETED, llm_calls=3, latency_s=1)
 
 
 WALLS = {"codes": {"PNT-WALL"}, "quantity": 100}
@@ -79,7 +79,7 @@ def test_a_right_answer_gets_full_marks_in_every_real_case(case: EvalCase) -> No
 
 @pytest.mark.parametrize("reason", [StopReason.NO_TOOL_CALL, StopReason.STEP_LIMIT])
 def test_a_run_without_estimate_has_zero_recall_and_no_other_score(reason: StopReason) -> None:
-    result = AgentResult(estimate=None, stop_reason=reason, llm_calls=10)
+    result = AgentResult(estimate=None, stop_reason=reason, llm_calls=10, latency_s=1)
     score = score_run(make_case([WALLS], missing_work=["window"]), result)
     assert score == CaseScore(case_id="test-case", valid_output=False, item_recall=0)
 
@@ -153,8 +153,14 @@ def test_missing_work_is_found_in_any_letter_case() -> None:
     assert score_run(case, result).missing_work_reported == 0.5
 
 
-def test_the_measuring_note_of_the_room_tool_is_not_a_report_of_missing_windows() -> None:
-    note = "Doors and windows not deducted from wall area or perimeter."
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Doors and windows not deducted from wall area or perimeter.",  # from the tool
+        "Wall area includes all surfaces except doors and windows.",  # rewritten by the agent, S07
+    ],
+)
+def test_a_measuring_note_is_not_a_report_of_missing_windows(note: str) -> None:
     case = make_case([WALLS], missing_work=["window"])
     result = make_result([("PNT-WALL", 100)], assumptions=(note,))
     assert score_run(case, result).missing_work_reported == 0

@@ -1,5 +1,6 @@
 """The agent loop, tested with a scripted LLM: fast, repeatable, and independent of model quality."""
 
+import time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -143,6 +144,38 @@ def test_the_run_stops_at_the_step_limit() -> None:
 def test_an_estimate_on_the_last_allowed_call_counts() -> None:
     model = ScriptedModel(script=[estimate_call("WRONG-CODE")] * (MAX_LLM_CALLS - 1) + [estimate_call()])
     assert run_agent(SCOPE, model).stop_reason == StopReason.COMPLETED
+
+
+def with_usage(message: AIMessage, input_tokens: int, output_tokens: int) -> AIMessage:
+    usage = {
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": input_tokens + output_tokens,
+    }
+    return message.model_copy(update={"usage_metadata": usage})
+
+
+def test_tokens_are_added_up_over_the_llm_calls() -> None:
+    search = calls(("search_catalog", {"query": "ceramic floor"}))
+    model = ScriptedModel(script=[with_usage(search, 100, 10), with_usage(estimate_call(), 150, 20)])
+    result = run_agent(SCOPE, model)
+    assert (result.input_tokens, result.output_tokens) == (250, 30)
+
+
+def test_a_missing_token_count_is_unknown_and_not_a_low_sum() -> None:
+    search = calls(("search_catalog", {"query": "ceramic floor"}))
+    model = ScriptedModel(script=[with_usage(search, 100, 10), estimate_call()])
+    result = run_agent(SCOPE, model)
+    assert (result.input_tokens, result.output_tokens) == (None, None)
+
+
+def test_latency_covers_the_llm_call(monkeypatch: pytest.MonkeyPatch) -> None:
+    def slow_generate(self: ScriptedModel, *args: Any, **kwargs: Any) -> ChatResult:
+        time.sleep(0.05)
+        return ChatResult(generations=[ChatGeneration(message=estimate_call())])
+
+    monkeypatch.setattr(ScriptedModel, "_generate", slow_generate)
+    assert run_agent(SCOPE, ScriptedModel(script=[])).latency_s >= 0.05
 
 
 def test_a_setup_error_stops_the_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

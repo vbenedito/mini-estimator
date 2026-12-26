@@ -5,7 +5,6 @@ Usage: uv run python scripts/run_agent.py "Replace the floor of a 6 m2 bathroom"
 
 import argparse
 import sys
-import time
 
 from dotenv import load_dotenv
 from langfuse import get_client
@@ -37,13 +36,13 @@ def main() -> None:
     if not langfuse.auth_check():
         sys.exit("Langfuse auth failed: check the keys and LANGFUSE_BASE_URL in .env")
 
-    start = time.perf_counter()
     try:
         result = run_agent(Scope(description=args.description, region=args.region))
     finally:
         langfuse.flush()  # a failed run is the one we most want to see
     print_result(result)
-    print(f"time: {time.perf_counter() - start:.1f}s")
+    print(f"time: {result.latency_s:.1f}s")
+    print(f"tokens: {result.input_tokens} in, {result.output_tokens} out")
     print(f"trace: {langfuse.get_trace_url(trace_id=result.trace_id)}")
 
 

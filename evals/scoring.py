@@ -17,9 +17,10 @@ from mini_estimator.models import Estimate, to_cents
 from mini_estimator.pricing_data import load_catalog, regional_cost
 from mini_estimator.regions import load_regions, normalize_region
 
-# room_quantities returns "Doors and windows not deducted from wall area", and the agent copies it.
-# That line is about measuring, so it must not count as reporting that new windows were left out.
-MEASURING_NOTE = "deduct"
+# room_quantities returns "Doors and windows not deducted from wall area", and the agent copies it or
+# rewrites it ("all surfaces except doors and windows"). That line is about measuring, so it must not
+# count as reporting that new windows were left out. Every version of it mentions doors.
+MEASURING_NOTE = "door"
 
 
 class CaseScore(BaseModel):

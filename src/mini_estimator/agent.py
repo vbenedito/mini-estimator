@@ -8,6 +8,7 @@ The LLM decides which tool to call. This code decides when the run is over:
 - STEP_LIMIT: MAX_LLM_CALLS was reached without an estimate.
 """
 
+import time
 from collections.abc import Callable
 from enum import StrEnum
 from functools import wraps
@@ -72,6 +73,9 @@ class AgentResult(BaseModel):
     estimate: Estimate | None
     stop_reason: StopReason
     llm_calls: int
+    latency_s: float  # the whole loop: LLM calls and tools, without building the model
+    input_tokens: int | None = None  # added up over the LLM calls; None if the provider did not say
+    output_tokens: int | None = None
     trace_id: str | None = None  # finds this run in Langfuse
 
 
@@ -124,11 +128,17 @@ def run_agent(scope: Scope, model: BaseChatModel | None = None) -> AgentResult:
     with langfuse.start_as_current_observation(
         name="estimate", as_type="agent", input=scope.model_dump()
     ) as root:
+        start = time.perf_counter()
         state = graph.invoke(initial_state, config={"callbacks": [CallbackHandler()]})
+        latency_s = time.perf_counter() - start
+        input_tokens, output_tokens = _token_usage(state["messages"])
         result = AgentResult(
             estimate=state["estimate"],
             stop_reason=_stop_reason(state),
             llm_calls=state["llm_calls"],
+            latency_s=latency_s,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
             trace_id=langfuse.get_current_trace_id(),
         )
         root.update(
@@ -155,6 +165,17 @@ def _stop_reason(state: AgentState) -> StopReason:
     if isinstance(state["messages"][-1], AIMessage):
         return StopReason.NO_TOOL_CALL
     return StopReason.STEP_LIMIT
+
+
+def _token_usage(messages: list[AnyMessage]) -> tuple[int | None, int | None]:
+    """Add up the input and output tokens of every LLM call.
+
+    If one call has no count, the sum would be too low and look real, so the answer is None.
+    """
+    usages = [m.usage_metadata for m in messages if isinstance(m, AIMessage)]
+    if not usages or None in usages:
+        return None, None
+    return sum(u["input_tokens"] for u in usages), sum(u["output_tokens"] for u in usages)
 
 
 def _tool_calls(state: AgentState) -> list[ToolCall]:
