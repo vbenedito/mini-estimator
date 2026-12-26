@@ -10,7 +10,7 @@ from math import ceil
 
 from pydantic import BaseModel
 
-from case_format import EvalCase
+from case_format import CaseTag, EvalCase
 from mini_estimator.agent import AgentResult
 from mini_estimator.llm import LLMSettings
 from scoring import CaseScore
@@ -55,6 +55,7 @@ QUALITY_METRICS: list[tuple[str, Callable[[CaseScore], float | None]]] = [
     ("Quantity accuracy", lambda s: s.quantity_accuracy),
     ("Markup accuracy", lambda s: s.markup_correct),
     ("Missing work reported", lambda s: s.missing_work_reported),
+    ("Declined correctly", lambda s: s.declined_correctly),
     ("Total cost error (absolute)", lambda s: None if s.total_error is None else abs(s.total_error)),
 ]
 
@@ -82,10 +83,19 @@ def to_markdown(report: EvalReport) -> str:
         "|---|---|",
         *_cost_rows(report),
         "",
+        "## Averages by group",
+        "",
+        "A group has few cases: read it as a hint of where to look, not as proof.",
+        "",
+        f"| Group | Cases | {' | '.join(name for name, _ in QUALITY_METRICS)} |",
+        f"|---|---|{'---|' * len(QUALITY_METRICS)}",
+        *_group_rows(report),
+        "",
         "## Scores by case",
         "",
-        "| Case | Valid | Recall | Precision | Quantity | Markup | Missing work | Total error | Time |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Case | Valid | Recall | Precision | Quantity | Markup | Missing work | Declined | Total error "
+        "| Time |",
+        "|---|---|---|---|---|---|---|---|---|---|",
         *(_score_row(run) for run in report.runs),
         "",
         "## Answers",
@@ -99,6 +109,16 @@ def _quality_rows(report: EvalReport) -> list[str]:
     for name, get in QUALITY_METRICS:
         mean, count = average([get(run.score) for run in report.runs])
         rows.append(f"| {name} | {_percent(mean)} | {count} of {len(report.runs)} |")
+    return rows
+
+
+def _group_rows(report: EvalReport) -> list[str]:
+    rows = []
+    for tag in CaseTag:
+        scores = [run.score for run in report.runs if run.case.tag == tag]
+        if scores:
+            averages = [_percent(average([get(s) for s in scores])[0]) for _, get in QUALITY_METRICS]
+            rows.append(f"| {tag} | {len(scores)} | {' | '.join(averages)} |")
     return rows
 
 
@@ -126,6 +146,7 @@ def _score_row(run: CaseRun) -> str:
         _percent(s.quantity_accuracy),
         _yes_no(s.markup_correct),
         _percent(s.missing_work_reported),
+        _yes_no(s.declined_correctly),
         "-" if s.total_error is None else f"{s.total_error:+.1%}",
         f"{run.result.latency_s:.1f} s",
     ]
@@ -140,9 +161,16 @@ def _answer(run: CaseRun) -> list[str]:
         f"- Expected: {' or '.join(sorted(item.codes))}, quantity {item.quantity:.2f}"
         for item in case.expected_items
     ]
-    lines.append(f"- Expected markup: {case.markup_pct:.0%}")
+    if case.expects_estimate:
+        lines.append(f"- Expected markup: {case.markup_pct:.0%}")
+    else:
+        lines.append("- Expected: no estimate, and a text that says why")
+    if case.missing_work:
+        lines.append(f"- Expected to be reported as missing: {', '.join(case.missing_work)}")
     if estimate is None:
         lines.append(f"- **No estimate**: `{run.result.stop_reason}`")
+        if run.result.final_text:
+            lines.append(f"- Text: {' '.join(run.result.final_text.split())}")
     else:
         lines += [
             f"- Got: {line.item_code}, quantity {line.quantity:.2f}, {line.total} USD"

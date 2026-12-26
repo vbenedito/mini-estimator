@@ -1,8 +1,10 @@
 """The report must show the right averages and must not hide failed runs."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
+from case_format import EvalCase
 from cases import CASES
 from report import CaseRun, EvalReport, average, percentile, to_markdown
 from scoring import score_run
@@ -11,6 +13,7 @@ from mini_estimator.agent import AgentResult, StopReason
 from mini_estimator.llm import LLMSettings
 from mini_estimator.models import Estimate, LineItem
 
+REPORTS_DIR = Path(__file__).parents[1] / "evals" / "reports"
 CASE = CASES[0]  # paint-bedroom-walls: 352 sq ft of PNT-WALL
 
 
@@ -84,3 +87,34 @@ def test_the_json_file_can_be_loaded_and_scored_again() -> None:
     report = make_report(make_run(352), make_run(None))
     loaded = EvalReport.model_validate_json(report.model_dump_json())
     assert [score_run(run.case, run.result) for run in loaded.runs] == [run.score for run in report.runs]
+
+
+def test_groups_have_their_own_averages() -> None:
+    text = to_markdown(make_report(make_run(352), make_run(None)))
+    assert "| basic | 2 | 50.0% | 50.0% | 100.0% |" in text
+    assert "| units |" not in text  # a group without runs is left out
+
+
+def test_a_declined_run_shows_its_text_and_stays_out_of_the_other_averages() -> None:
+    case = EvalCase(
+        id="new-roof", scope=CASE.scope, expected_items=[], missing_work=["roof"], note="For this test."
+    )
+    result = AgentResult(
+        estimate=None,
+        stop_reason=StopReason.NO_TOOL_CALL,
+        llm_calls=2,
+        latency_s=1,
+        final_text="The catalog\nhas no roof.",
+    )
+    declined = CaseRun(case=case, result=result, score=score_run(case, result))
+    text = to_markdown(make_report(make_run(352), declined))
+    assert "| Valid output | 100.0% | 1 of 2 |" in text
+    assert "| Declined correctly | 100.0% | 1 of 2 |" in text
+    assert "- Text: The catalog has no roof." in text
+
+
+@pytest.mark.parametrize("path", sorted(REPORTS_DIR.glob("*.json")), ids=lambda path: path.stem)
+def test_saved_reports_still_load_and_keep_their_scores(path: Path) -> None:
+    """Old reports are the comparison, so a change in the format or the metrics must not break them."""
+    report = EvalReport.model_validate_json(path.read_text())
+    assert [score_run(run.case, run.result) for run in report.runs] == [run.score for run in report.runs]

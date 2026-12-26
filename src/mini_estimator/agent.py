@@ -4,7 +4,9 @@
 
 The LLM decides which tool to call. This code decides when the run is over:
 - COMPLETED: build_estimate succeeded.
-- NO_TOOL_CALL: the LLM answered with text only. Recorded as a failure, not retried.
+- NO_TOOL_CALL: the LLM answered with text only. Not retried.
+- EMPTY_ANSWER: no text and no tool call. The known cause is a tool call with invalid JSON, which Ollama
+  drops without an error. Not retried.
 - STEP_LIMIT: MAX_LLM_CALLS was reached without an estimate.
 """
 
@@ -64,6 +66,7 @@ class AgentState(TypedDict):
 class StopReason(StrEnum):
     COMPLETED = "completed"
     NO_TOOL_CALL = "no_tool_call"
+    EMPTY_ANSWER = "empty_answer"
     STEP_LIMIT = "step_limit"
 
 
@@ -76,6 +79,7 @@ class AgentResult(BaseModel):
     latency_s: float  # the whole loop: LLM calls and tools, without building the model
     input_tokens: int | None = None  # added up over the LLM calls; None if the provider did not say
     output_tokens: int | None = None
+    final_text: str | None = None  # what the LLM wrote when the stop reason is NO_TOOL_CALL
     trace_id: str | None = None  # finds this run in Langfuse
 
 
@@ -132,17 +136,19 @@ def run_agent(scope: Scope, model: BaseChatModel | None = None) -> AgentResult:
         state = graph.invoke(initial_state, config={"callbacks": [CallbackHandler()]})
         latency_s = time.perf_counter() - start
         input_tokens, output_tokens = _token_usage(state["messages"])
+        stop_reason = _stop_reason(state)
         result = AgentResult(
             estimate=state["estimate"],
-            stop_reason=_stop_reason(state),
+            stop_reason=stop_reason,
             llm_calls=state["llm_calls"],
             latency_s=latency_s,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            final_text=state["messages"][-1].text if stop_reason == StopReason.NO_TOOL_CALL else None,
             trace_id=langfuse.get_current_trace_id(),
         )
         root.update(
-            output=result.model_dump(mode="json", include={"estimate"}),
+            output=result.model_dump(mode="json", include={"estimate", "final_text"}),
             metadata={"stop_reason": result.stop_reason.value, "llm_calls": result.llm_calls},
         )
     return result
@@ -162,8 +168,9 @@ def _stop_reason(state: AgentState) -> StopReason:
     if state["estimate"] is not None:
         return StopReason.COMPLETED
     # A run that ends right after the agent node still has the LLM's answer as its last message.
-    if isinstance(state["messages"][-1], AIMessage):
-        return StopReason.NO_TOOL_CALL
+    last = state["messages"][-1]
+    if isinstance(last, AIMessage):
+        return StopReason.NO_TOOL_CALL if last.text.strip() else StopReason.EMPTY_ANSWER
     return StopReason.STEP_LIMIT
 
 

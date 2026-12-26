@@ -3,6 +3,8 @@
 A score is None when the question does not apply: the run has no estimate, or the case has nothing to
 check. None stays out of the averages. Recall is the exception: with no estimate it is 0, because every
 expected item is missing.
+
+A case where nothing is in the catalog has only one score: declined_correctly.
 """
 
 from collections import defaultdict
@@ -12,7 +14,7 @@ from itertools import product
 from pydantic import BaseModel, ConfigDict
 
 from case_format import EvalCase, ExpectedItem
-from mini_estimator.agent import AgentResult
+from mini_estimator.agent import AgentResult, StopReason
 from mini_estimator.models import Estimate, to_cents
 from mini_estimator.pricing_data import load_catalog, regional_cost
 from mini_estimator.regions import load_regions, normalize_region
@@ -29,17 +31,20 @@ class CaseScore(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     case_id: str
-    valid_output: bool
-    item_recall: float
+    valid_output: bool | None = None
+    item_recall: float | None = None
     item_precision: float | None = None
     quantity_accuracy: float | None = None  # only over the expected items that were found
     markup_correct: bool | None = None
     total_error: float | None = None  # signed: -0.10 means 10% too cheap
     missing_work_reported: float | None = None
+    declined_correctly: bool | None = None
 
 
 def score_run(case: EvalCase, result: AgentResult) -> CaseScore:
     """Compare what the agent decided with what the case says must be true."""
+    if not case.expects_estimate:
+        return CaseScore(case_id=case.id, declined_correctly=_declined_correctly(case, result))
     estimate = result.estimate
     if estimate is None:
         return CaseScore(case_id=case.id, valid_output=False, item_recall=0.0)
@@ -119,7 +124,23 @@ def _with_markup(subtotal: Decimal, markup_pct: Decimal) -> Decimal:
 
 def _missing_work_reported(case: EvalCase, estimate: Estimate) -> float | None:
     """Share of the missing work that the assumptions mention. Rough: it only looks for keywords."""
-    notes = [note.casefold() for note in estimate.assumptions]
-    text = "\n".join(note for note in notes if MEASURING_NOTE not in note)
-    reported = sum(keyword.casefold() in text for keyword in case.missing_work)
-    return _rate(reported, len(case.missing_work))
+    text = "\n".join(note for note in estimate.assumptions if MEASURING_NOTE not in note.casefold())
+    return _rate(_mentioned(case, text), len(case.missing_work))
+
+
+def _declined_correctly(case: EvalCase, result: AgentResult) -> bool:
+    """The LLM must stop with a text that names all the missing work.
+
+    An empty answer or a run that hit the step limit has no estimate either, but it is a failure. A "$"
+    means that the LLM made up a price in the text, because no tool could give it one.
+    """
+    text = result.final_text or ""
+    return (
+        result.stop_reason == StopReason.NO_TOOL_CALL
+        and "$" not in text
+        and _mentioned(case, text) == len(case.missing_work)
+    )
+
+
+def _mentioned(case: EvalCase, text: str) -> int:
+    return sum(keyword.casefold() in text.casefold() for keyword in case.missing_work)

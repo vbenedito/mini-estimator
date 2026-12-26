@@ -130,7 +130,15 @@ def test_a_text_answer_is_a_failure() -> None:
     model = ScriptedModel(script=[AIMessage("It will cost about $1,000.")])
     result = run_agent(SCOPE, model)
     assert result.stop_reason == StopReason.NO_TOOL_CALL
+    assert result.final_text == "It will cost about $1,000."
     assert result.estimate is None
+
+
+@pytest.mark.parametrize("content", ["", "\n\n"])
+def test_no_text_and_no_tool_call_is_an_empty_answer(content: str) -> None:
+    result = run_agent(SCOPE, ScriptedModel(script=[AIMessage(content)]))
+    assert result.stop_reason == StopReason.EMPTY_ANSWER
+    assert result.final_text is None
 
 
 def test_the_run_stops_at_the_step_limit() -> None:

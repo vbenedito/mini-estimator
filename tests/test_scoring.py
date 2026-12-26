@@ -60,7 +60,7 @@ CEILING = {"codes": {"PNT-CEIL"}, "quantity": 50}
 EITHER_SINK = {"codes": {"PLB-SINK-BATH", "PLB-SINK-KIT"}, "quantity": 1}
 
 
-@pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)
+@pytest.mark.parametrize("case", [c for c in CASES if c.expects_estimate], ids=lambda case: case.id)
 def test_a_right_answer_gets_full_marks_in_every_real_case(case: EvalCase) -> None:
     lines = [(min(item.codes), item.quantity) for item in case.expected_items]
     notes = tuple(f"{work} is not in the catalog" for work in case.missing_work)
@@ -77,7 +77,7 @@ def test_a_right_answer_gets_full_marks_in_every_real_case(case: EvalCase) -> No
     )
 
 
-@pytest.mark.parametrize("reason", [StopReason.NO_TOOL_CALL, StopReason.STEP_LIMIT])
+@pytest.mark.parametrize("reason", [r for r in StopReason if r != StopReason.COMPLETED])
 def test_a_run_without_estimate_has_zero_recall_and_no_other_score(reason: StopReason) -> None:
     result = AgentResult(estimate=None, stop_reason=reason, llm_calls=10, latency_s=1)
     score = score_run(make_case([WALLS], missing_work=["window"]), result)
@@ -164,3 +164,26 @@ def test_a_measuring_note_is_not_a_report_of_missing_windows(note: str) -> None:
     case = make_case([WALLS], missing_work=["window"])
     result = make_result([("PNT-WALL", 100)], assumptions=(note,))
     assert score_run(case, result).missing_work_reported == 0
+
+
+def ended_without_estimate(reason: StopReason, text: str | None = None) -> AgentResult:
+    return AgentResult(estimate=None, stop_reason=reason, llm_calls=2, latency_s=1, final_text=text)
+
+
+NOTHING_FITS = make_case([], missing_work=["roof", "gutter"])
+
+
+@pytest.mark.parametrize(
+    ("result", "right"),
+    [
+        (ended_without_estimate(StopReason.NO_TOOL_CALL, "The catalog has no Roof or gutters."), True),
+        (ended_without_estimate(StopReason.NO_TOOL_CALL, "The catalog has no roof work."), False),
+        (ended_without_estimate(StopReason.NO_TOOL_CALL, "Roof and gutters: about $9,000."), False),
+        (ended_without_estimate(StopReason.EMPTY_ANSWER), False),
+        (ended_without_estimate(StopReason.STEP_LIMIT), False),
+        (make_result([("PNT-WALL", 100)], assumptions=("No roof or gutters.",)), False),
+    ],
+)
+def test_declining_needs_a_text_that_names_the_missing_work(result: AgentResult, right: bool) -> None:
+    score = score_run(NOTHING_FITS, result)
+    assert score == CaseScore(case_id="test-case", declined_correctly=right)

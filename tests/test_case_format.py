@@ -34,7 +34,9 @@ def test_defaults_are_the_ones_we_agreed() -> None:
     [
         {"optional_items": ["DEM-FLOOR"]},  # misspelled field name
         {"id": "Paint Walls"},
-        {"expected_items": []},
+        {"expected_items": []},  # nothing expected and nothing missing
+        {"expected_items": [], "missing_work": ["roof"], "optional_codes": ["DEM-FLOOR"]},
+        {"tag": "no_such_group"},
         {"expected_items": [expected()]},
         {"expected_items": [expected("PNT-WALL", quantity=0)]},
         {"note": ""},
@@ -72,6 +74,12 @@ def test_problems_against_the_catalog_are_reported(changes: dict[str, Any], prob
     problems = reference_problems(make_case(**changes))
     assert len(problems) == 1
     assert problem in problems[0]
+
+
+def test_a_case_can_have_nothing_in_the_catalog() -> None:
+    case = make_case(expected_items=[], missing_work=["roof"])
+    assert not case.expects_estimate
+    assert reference_problems(case) == []
 
 
 def test_any_of_several_codes_and_exact_counts_are_fine() -> None:

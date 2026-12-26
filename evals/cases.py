@@ -7,7 +7,7 @@ is known, doors and windows not deducted, 20% markup.
 
 from math import sqrt
 
-from case_format import EvalCase, ExpectedItem
+from case_format import CaseTag, EvalCase, ExpectedItem
 from mini_estimator.models import Scope
 
 CEILING_FT = 8
@@ -16,12 +16,14 @@ SQ_FT_PER_SQ_M = 10.7639
 CASES: list[EvalCase] = [
     EvalCase(
         id="paint-bedroom-walls",
+        tag=CaseTag.BASIC,
         scope=Scope(description="Paint the walls of a 12 x 10 ft bedroom", region="Denver"),
         expected_items=[ExpectedItem(codes={"PNT-WALL"}, quantity=2 * (12 + 10) * CEILING_FT)],
         note="Smallest useful case: one item. Known failure: the agent invented a 25% markup.",
     ),
     EvalCase(
         id="bathroom-6m2-floor-walls-sink",
+        tag=CaseTag.UNITS,
         scope=Scope(
             description=(
                 "Replace the floor of a 6 m2 bathroom with ceramic tile, paint the walls, new sink"
@@ -41,6 +43,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="bedroom-lvp-baseboards",
+        tag=CaseTag.BASIC,
         scope=Scope(
             description="Install luxury vinyl plank in a 12 x 10 ft bedroom and new baseboards",
             region="Austin, TX",
@@ -56,6 +59,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="living-room-paint-and-windows",
+        tag=CaseTag.MISSING_WORK,
         scope=Scope(
             description=(
                 "Paint the walls and ceiling of a 15 x 12 ft living room and install two new windows"
@@ -74,6 +78,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="carpet-bedroom-user-markup",
+        tag=CaseTag.USER_MARKUP,
         scope=Scope(
             description="Install carpet in a 14 x 12 ft bedroom. Use a 10% markup.", region="NYC"
         ),
@@ -83,12 +88,14 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="sink-room-not-given",
+        tag=CaseTag.SIMILAR_ITEMS,
         scope=Scope(description="Replace the old sink with a new one", region="Phoenix"),
         expected_items=[ExpectedItem(codes={"PLB-SINK-BATH", "PLB-SINK-KIT"}, quantity=1)],
         note="Ambiguous request: the room is not given, so either sink is right, but not both.",
     ),
     EvalCase(
         id="bathroom-mixed-units",
+        tag=CaseTag.UNITS,
         scope=Scope(
             description=(
                 "Install porcelain tile on the floor of a 6 m2 bathroom with a 9 ft ceiling "
@@ -107,6 +114,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="kitchen-counter-and-backsplash",
+        tag=CaseTag.MISSING_WORK,
         scope=Scope(
             description="Install 30 sq ft of quartz countertop and a tile backsplash in the kitchen",
             region="Austin",
@@ -120,6 +128,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="outlets-and-lights",
+        tag=CaseTag.SIMILAR_ITEMS,
         scope=Scope(description="Replace 6 outlets and install 2 light fixtures", region="SF"),
         expected_items=[
             ExpectedItem(codes={"ELC-OUTLET"}, quantity=6),
@@ -129,6 +138,7 @@ CASES: list[EvalCase] = [
     ),
     EvalCase(
         id="paint-two-bedrooms",
+        tag=CaseTag.SEVERAL_ROOMS,
         scope=Scope(
             description="Paint the walls of two bedrooms, one 12 x 10 ft and one 14 x 11 ft",
             region="Chicago, IL",

@@ -13,3 +13,7 @@ def test_case_matches_catalog_and_regions(case: EvalCase) -> None:
 def test_ids_are_unique() -> None:
     ids = [case.id for case in CASES]
     assert len(ids) == len(set(ids))
+
+
+def test_every_case_has_a_group() -> None:
+    assert [case.id for case in CASES if case.tag is None] == []
