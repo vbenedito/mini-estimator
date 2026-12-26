@@ -1,0 +1,167 @@
+"""Turn eval runs into a report: averages, percentiles, and Markdown for people to read.
+
+Pure functions. The JSON file is just EvalReport as JSON. It keeps the full result of every run, so a
+new metric can be computed later without calling the LLM again.
+"""
+
+from collections.abc import Callable, Sequence
+from datetime import datetime
+from math import ceil
+
+from pydantic import BaseModel
+
+from case_format import EvalCase
+from mini_estimator.agent import AgentResult
+from mini_estimator.llm import LLMSettings
+from scoring import CaseScore
+
+
+class CaseRun(BaseModel):
+    """One case, what the agent answered, and its scores."""
+
+    case: EvalCase
+    result: AgentResult
+    score: CaseScore
+    trace_url: str | None = None
+
+
+class EvalReport(BaseModel):
+    """Everything needed to read the numbers later, including what produced them."""
+
+    label: str
+    created_at: datetime
+    git_commit: str
+    uncommitted_changes: bool  # True means the commit alone does not reproduce this report
+    llm: LLMSettings
+    runs: list[CaseRun]
+
+
+def average(values: Sequence[float | None]) -> tuple[float | None, int]:
+    """Mean of the values that exist, and how many they are."""
+    known = [value for value in values if value is not None]
+    return (sum(known) / len(known) if known else None), len(known)
+
+
+def percentile(values: Sequence[float], percent: float) -> float:
+    """Nearest rank: always a value that really happened. With 10 values, p95 is the largest one."""
+    ordered = sorted(values)
+    return ordered[max(ceil(percent / 100 * len(ordered)), 1) - 1]
+
+
+QUALITY_METRICS: list[tuple[str, Callable[[CaseScore], float | None]]] = [
+    ("Valid output", lambda s: s.valid_output),
+    ("Item recall", lambda s: s.item_recall),
+    ("Item precision", lambda s: s.item_precision),
+    ("Quantity accuracy", lambda s: s.quantity_accuracy),
+    ("Markup accuracy", lambda s: s.markup_correct),
+    ("Missing work reported", lambda s: s.missing_work_reported),
+    ("Total cost error (absolute)", lambda s: None if s.total_error is None else abs(s.total_error)),
+]
+
+
+def to_markdown(report: EvalReport) -> str:
+    changes = " + uncommitted changes" if report.uncommitted_changes else ""
+    lines = [
+        f"# Eval report: {report.label}",
+        "",
+        f"- Date: {report.created_at:%Y-%m-%d %H:%M %Z}",
+        f"- Code: `{report.git_commit}`{changes}",
+        f"- Model: `{report.llm.model}` ({report.llm.provider}), temperature {report.llm.temperature:g}, "
+        f"thinking {'on' if report.llm.thinking else 'off'}",
+        f"- Runs: {len(report.runs)}, one per case",
+        "",
+        "## Summary",
+        "",
+        "Each case has the same weight. `Cases` is how many had a value for that metric.",
+        "",
+        "| Metric | Average | Cases |",
+        "|---|---|---|",
+        *_quality_rows(report),
+        "",
+        "| Cost of one run | Value |",
+        "|---|---|",
+        *_cost_rows(report),
+        "",
+        "## Scores by case",
+        "",
+        "| Case | Valid | Recall | Precision | Quantity | Markup | Missing work | Total error | Time |",
+        "|---|---|---|---|---|---|---|---|---|",
+        *(_score_row(run) for run in report.runs),
+        "",
+        "## Answers",
+        *(line for run in report.runs for line in _answer(run)),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _quality_rows(report: EvalReport) -> list[str]:
+    rows = []
+    for name, get in QUALITY_METRICS:
+        mean, count = average([get(run.score) for run in report.runs])
+        rows.append(f"| {name} | {_percent(mean)} | {count} of {len(report.runs)} |")
+    return rows
+
+
+def _cost_rows(report: EvalReport) -> list[str]:
+    latencies = [run.result.latency_s for run in report.runs]
+    tokens_in, _ = average([run.result.input_tokens for run in report.runs])
+    tokens_out, _ = average([run.result.output_tokens for run in report.runs])
+    calls, _ = average([run.result.llm_calls for run in report.runs])
+    return [
+        f"| Latency p50 | {percentile(latencies, 50):.1f} s |",
+        f"| Latency p95 | {percentile(latencies, 95):.1f} s |",
+        f"| Input tokens (average) | {_number(tokens_in)} |",
+        f"| Output tokens (average) | {_number(tokens_out)} |",
+        f"| LLM calls (average) | {calls:.1f} |",
+    ]
+
+
+def _score_row(run: CaseRun) -> str:
+    s = run.score
+    cells = [
+        run.case.id,
+        _yes_no(s.valid_output),
+        _percent(s.item_recall),
+        _percent(s.item_precision),
+        _percent(s.quantity_accuracy),
+        _yes_no(s.markup_correct),
+        _percent(s.missing_work_reported),
+        "-" if s.total_error is None else f"{s.total_error:+.1%}",
+        f"{run.result.latency_s:.1f} s",
+    ]
+    return f"| {' | '.join(cells)} |"
+
+
+def _answer(run: CaseRun) -> list[str]:
+    """What was expected next to what came back, to read the failures."""
+    case, estimate = run.case, run.result.estimate
+    lines = ["", f"### {case.id}", "", f"> {case.scope.description} ({case.scope.region})", ""]
+    lines += [
+        f"- Expected: {' or '.join(sorted(item.codes))}, quantity {item.quantity:.2f}"
+        for item in case.expected_items
+    ]
+    lines.append(f"- Expected markup: {case.markup_pct:.0%}")
+    if estimate is None:
+        lines.append(f"- **No estimate**: `{run.result.stop_reason}`")
+    else:
+        lines += [
+            f"- Got: {line.item_code}, quantity {line.quantity:.2f}, {line.total} USD"
+            for line in estimate.line_items
+        ]
+        lines.append(f"- Got markup: {estimate.markup_pct:.0%}, total {estimate.grand_total} USD")
+        lines += [f"- Assumption: {text}" for text in estimate.assumptions]
+    if run.trace_url:
+        lines.append(f"- [Trace]({run.trace_url})")
+    return lines
+
+
+def _percent(value: float | None) -> str:
+    return "-" if value is None else f"{value:.1%}"
+
+
+def _number(value: float | None) -> str:
+    return "-" if value is None else f"{value:,.0f}"
+
+
+def _yes_no(value: bool | None) -> str:
+    return "-" if value is None else ("yes" if value else "**no**")
