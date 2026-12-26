@@ -11,9 +11,9 @@ One session = one chat window. Check items as they are done.
 - [x] S05 Item catalog search (keywords + aliases) wired into the agent (see ADR 0008)
 
 ## Week 2 - Evals and baseline
-- [ ] S06 Eval case format + first 10 cases (include the failures found in S04 and S05: miscopied quantity, invented markup, false assumption; and a scope with an item the catalog does not have)
-- [ ] S07 Metrics script + baseline run report
-- [ ] S08 Grow eval set to 25-40 cases, review failure modes in traces
+- [x] S06 Eval case format + first 10 cases (see ADR 0009)
+- [ ] S07 Metrics script + baseline run report on the 10 cases
+- [ ] S08 Grow eval set to 25-40 cases, review failure modes in traces (including false assumptions, which code does not check)
 
 ## Week 3 - Experiments and story
 - [ ] S09 Experiment runner: repeated runs, bootstrap CI, A vs B report

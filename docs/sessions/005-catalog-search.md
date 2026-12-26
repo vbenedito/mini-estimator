@@ -32,7 +32,7 @@ Both sets are small and have the same author as the aliases, so 83% is probably 
 
 ## Failures still there (not fixed on purpose)
 1. **Miscopied quantity.** The tool returned 64.58 sq ft; the LLM sent 6.458 and wrote "64.58" in the
-   assumptions. In S04 it sent 6. The right total, with the default markup, is 2,792.09 USD.
+   assumptions. In S04 it sent 6. The right total, with the default markup, is 2,767.51 USD (corrected in S06: 2,792.09 assumed a 2.5 m ceiling).
 2. **Invented markup.** 15% in both runs, although no scope gave one.
 
 ## Learned

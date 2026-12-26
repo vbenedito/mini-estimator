@@ -13,11 +13,11 @@ Date: 2026-12-22
 ## What the real runs showed
 | Scope | Result | Time |
 |---|---|---|
-| "Replace the floor of a 6 m2 bathroom with ceramic tile, paint the walls, new sink", Denver (run twice, same result) | 1,826.92 USD, wrong: about 35% low | 56 s and 40 s, 4 LLM calls |
+| "Replace the floor of a 6 m2 bathroom with ceramic tile, paint the walls, new sink", Denver (run twice, same result) | 1,826.92 USD, wrong: about 34% low | 56 s and 40 s, 4 LLM calls |
 | "Install luxury vinyl plank in a 12 x 10 ft bedroom and new baseboards", Austin, TX | 1,206.12 USD, right items and quantities, wrong markup | 27 s, 5 LLM calls |
 
 1. **Wrong unit.** The tool returned 64.58 sq ft of floor; the LLM sent 6 and wrote that it had converted it.
-   With 64.58 sq ft and the default markup, the total would be 2,792.09 USD.
+   With 64.58 sq ft and the default markup, the total would be 2,767.51 USD (corrected in S06: 2,792.09 assumed a 2.5 m ceiling).
 2. **Invented markup.** 15% every time, although no scope gave one. Untested hypothesis: copied from the
    `0.15 = 15%` example in the `build_estimate` docstring.
 3. **False assumption.** It wrote that baseboard costs 1.50 USD. The estimate used the real 5.70, because
