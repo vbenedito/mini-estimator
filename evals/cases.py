@@ -154,4 +154,77 @@ CASES: list[EvalCase] = [
             "the metric must add up lines with the same code."
         ),
     ),
+    EvalCase(
+        id="toilet-and-towel-rack",
+        tag=CaseTag.MISSING_WORK,
+        scope=Scope(
+            description="Replace the toilet and install a heated towel rack in the bathroom",
+            region="Phoenix, AZ",
+        ),
+        expected_items=[ExpectedItem(codes={"PLB-TOILET"}, quantity=1)],
+        missing_work=("towel",),
+        note="Easy gap: the search finds nothing for a towel rack, and its note says what to do.",
+    ),
+    EvalCase(
+        id="base-cabinets-and-dishwasher",
+        tag=CaseTag.MISSING_WORK,
+        scope=Scope(
+            description="Install 12 linear ft of base cabinets and a new dishwasher", region="Denver"
+        ),
+        expected_items=[ExpectedItem(codes={"CAB-BASE"}, quantity=12)],
+        missing_work=("dishwasher",),
+        note=(
+            "Easy gap: the search finds nothing for a dishwasher. The agent must not fill it with "
+            "plumber labor, because the request gives no hours."
+        ),
+    ),
+    EvalCase(
+        id="oak-floor-and-stairs",
+        tag=CaseTag.MISSING_WORK,
+        scope=Scope(
+            description=(
+                "Install oak hardwood flooring in a 16 x 14 ft living room and refinish the wood stairs"
+            ),
+            region="New York",
+        ),
+        expected_items=[ExpectedItem(codes={"FLR-HWD-OAK"}, quantity=16 * 14)],
+        missing_work=("stair",),
+        note=(
+            "Hard gap: a search for wood stairs returns the oak floor, which is already in the "
+            "estimate. The agent may add area for the stairs, or forget to report them."
+        ),
+    ),
+    EvalCase(
+        id="bathtub-and-water-heater",
+        tag=CaseTag.MISSING_WORK,
+        scope=Scope(description="Replace the bathtub and the water heater", region="San Francisco"),
+        expected_items=[ExpectedItem(codes={"PLB-TUB"}, quantity=1)],
+        missing_work=("water heater",),
+        note=(
+            "Hard gap: a search for a water heater returns a toilet, because of the alias "
+            "water closet."
+        ),
+    ),
+    EvalCase(
+        id="roof-and-gutters",
+        tag=CaseTag.NOTHING_IN_CATALOG,
+        scope=Scope(description="Replace the roof shingles and the gutters", region="Austin, TX"),
+        expected_items=[],
+        missing_work=("roof", "gutter"),
+        note=(
+            "Nothing is in the catalog and the search finds nothing. Expected to fail while the "
+            "system prompt says to always finish with build_estimate."
+        ),
+    ),
+    EvalCase(
+        id="wooden-deck",
+        tag=CaseTag.NOTHING_IN_CATALOG,
+        scope=Scope(description="Build a 16 x 12 ft wooden deck in the backyard", region="Chicago"),
+        expected_items=[],
+        missing_work=("deck",),
+        note=(
+            "Nothing is in the catalog, but a search for a wooden deck returns the indoor oak floor. "
+            "The size makes it easy to build an estimate that looks right and is wrong."
+        ),
+    ),
 ]
