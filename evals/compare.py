@@ -53,7 +53,7 @@ def pair_cases(
 ) -> list[CasePair]:
     """Put A and B side by side. A case without a value on one side has no difference and is left out."""
     _check_same_cases(runs_a, runs_b)
-    values_a, values_b = _value_by_case(runs_a, metric), _value_by_case(runs_b, metric)
+    values_a, values_b = value_by_case(runs_a, metric), value_by_case(runs_b, metric)
     return [
         CasePair(case_id=case_id, a=a, b=b)
         for case_id, a in values_a.items()
@@ -84,7 +84,7 @@ def bootstrap_interval(values: Sequence[float]) -> tuple[float, float]:
     return percentile(means, 2.5), percentile(means, 97.5)
 
 
-def _value_by_case(
+def value_by_case(
     runs: Sequence[CaseRun], metric: Callable[[CaseScore], float | None]
 ) -> dict[str, float | None]:
     """One value per case. Repeated runs are averaged first: ten runs of a case are still one case."""
