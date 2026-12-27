@@ -214,7 +214,7 @@ def build_estimate(
     region: str,
     items: list[ItemQuantity],
     markup_pct: float | None = None,
-    assumptions: list[str] | None = None,
+    assumptions: list[str] = [],  # not "| None": Ollama's client drops that type and the LLM sees {}
 ) -> Estimate:
     """Build the final estimate. Prices, totals and markup are computed here, never passed in.
 
@@ -226,7 +226,7 @@ def build_estimate(
     """
     if not items:
         raise InvalidEstimateError("items is empty. Add at least one item with a quantity.")
-    assumptions = list(assumptions or [])
+    assumptions = list(assumptions)  # a copy: the default list is shared between calls
     if markup_pct is None:
         markup = DEFAULT_MARKUP_PCT
         assumptions.append(f"Default markup of {markup:.0%} applied.")
