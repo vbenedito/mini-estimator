@@ -16,8 +16,8 @@ One session = one chat window. Check items as they are done.
 - [x] S08 Eval set grown to 30 cases, failure modes reviewed in traces, new baseline (see ADR 0011)
 
 ## Week 3 - Experiments and story
-- [ ] S09 Experiment runner: repeated runs, bootstrap CI, A vs B report. First experiment: the lost tool call (session 008)
-- [ ] S10 Model/provider comparison (local vs local, or local vs cheap API)
+- [x] S09 Experiment runner: repeated runs, bootstrap CI, A vs B report. First experiment: the lost tool call, fixed (see ADR 0012)
+- [ ] S10 Model/provider comparison (local vs local, or local vs cheap API). Decide first: fix `markup_pct` before it, or not (session 009)
 - [ ] S10b API + user screen: FastAPI (`POST /estimate`, `POST /feedback` -> Langfuse score) serving one static page (form, estimate table, trace link, thumbs up/down + comment). Agent builds the UI; see ADR 0004
 - [ ] S11 "Customer bug" drill (start from a thumbs-down coming from the UI): diagnose, fix, measure
 - [ ] S12 Final README write-up + interview talking points
