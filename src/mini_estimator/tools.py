@@ -18,9 +18,9 @@ from contextlib import contextmanager
 from decimal import ROUND_HALF_UP, Decimal
 from difflib import get_close_matches
 from math import isfinite
-from typing import Literal, get_args
+from typing import Annotated, Literal, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, WithJsonSchema
 
 from mini_estimator.models import CatalogItem, Estimate, LineItem, Unit, to_cents
 from mini_estimator.pricing_data import PRICING_DB
@@ -29,6 +29,8 @@ from mini_estimator.search import search
 
 
 LengthUnit = Literal["ft", "m"]
+# Python accepts None, but the schema says only "number": Ollama's client drops the "anyOf" of `float | None`.
+OptionalNumber = Annotated[float | None, WithJsonSchema({"type": "number"})]
 METERS_PER_FOOT = Decimal("0.3048")  # exact, by definition
 DEFAULT_HEIGHT_FT = Decimal("8")
 DEFAULT_MARKUP_PCT = Decimal("0.20")  # a starting point we chose, not market data
@@ -166,7 +168,7 @@ def get_unit_cost(item_code: str, region: str) -> UnitCost:
 
 
 def room_quantities(
-    length: float, width: float, unit: LengthUnit, height: float | None = None
+    length: float, width: float, unit: LengthUnit, height: OptionalNumber = None
 ) -> RoomQuantities:
     """Compute floor, ceiling and wall areas and the perimeter of a rectangular room.
 
@@ -188,7 +190,7 @@ def room_quantities(
 
 
 def room_quantities_from_area(
-    floor_area: float, unit: LengthUnit, height: float | None = None
+    floor_area: float, unit: LengthUnit, height: OptionalNumber = None
 ) -> RoomQuantities:
     """Compute floor, ceiling and wall areas and the perimeter from the floor area alone.
 
@@ -213,7 +215,7 @@ def room_quantities_from_area(
 def build_estimate(
     region: str,
     items: list[ItemQuantity],
-    markup_pct: float | None = None,
+    markup_pct: OptionalNumber = None,
     assumptions: list[str] = [],  # not "| None": Ollama's client drops that type and the LLM sees {}
 ) -> Estimate:
     """Build the final estimate. Prices, totals and markup are computed here, never passed in.
