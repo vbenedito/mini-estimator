@@ -9,12 +9,11 @@ Two ideas:
 """
 
 import random
-from collections import defaultdict
 from collections.abc import Callable, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
-from report import CaseRun, average, percentile
+from report import CaseRun, percentile, value_by_case
 from scoring import CaseScore
 
 RESAMPLES = 10_000
@@ -82,16 +81,6 @@ def bootstrap_interval(values: Sequence[float]) -> tuple[float, float]:
     rng = random.Random(SEED)
     means = [_mean(rng.choices(values, k=len(values))) for _ in range(RESAMPLES)]
     return percentile(means, 2.5), percentile(means, 97.5)
-
-
-def value_by_case(
-    runs: Sequence[CaseRun], metric: Callable[[CaseScore], float | None]
-) -> dict[str, float | None]:
-    """One value per case. Repeated runs are averaged first: ten runs of a case are still one case."""
-    values: dict[str, list[float | None]] = defaultdict(list)
-    for run in runs:
-        values[run.case.id].append(metric(run.score))
-    return {case_id: average(case_values)[0] for case_id, case_values in values.items()}
 
 
 def _check_same_cases(runs_a: Sequence[CaseRun], runs_b: Sequence[CaseRun]) -> None:

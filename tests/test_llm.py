@@ -51,5 +51,6 @@ def test_an_unknown_provider_lists_the_available_ones():
 def test_ollama_gets_our_settings(monkeypatch):
     received = {}
     monkeypatch.setattr(llm, "ChatOllama", lambda **kwargs: received.update(kwargs))
-    get_chat_model(LLMSettings(model="x", context_tokens=1000, thinking=True))
+    get_chat_model(LLMSettings(model="x", context_tokens=1000, thinking=True, seed=7))
+    assert received["seed"] == 7
     assert (received["model"], received["num_ctx"], received["reasoning"]) == ("x", 1000, True)

@@ -4,6 +4,7 @@ Pure functions. The JSON file is just EvalReport as JSON. It keeps the full resu
 new metric can be computed later without calling the LLM again.
 """
 
+from collections import defaultdict
 from collections.abc import Callable, Sequence
 from datetime import datetime
 from math import ceil
@@ -23,6 +24,7 @@ class CaseRun(BaseModel):
     result: AgentResult
     score: CaseScore
     trace_url: str | None = None
+    seed: int | None = None  # different in each repeated run of a case
 
 
 class EvalReport(BaseModel):
@@ -40,6 +42,16 @@ def average(values: Sequence[float | None]) -> tuple[float | None, int]:
     """Mean of the values that exist, and how many they are."""
     known = [value for value in values if value is not None]
     return (sum(known) / len(known) if known else None), len(known)
+
+
+def value_by_case(
+    runs: Sequence[CaseRun], metric: Callable[[CaseScore], float | None]
+) -> dict[str, float | None]:
+    """One value per case. Repeated runs are averaged first: ten runs of a case are still one case."""
+    values: dict[str, list[float | None]] = defaultdict(list)
+    for run in runs:
+        values[run.case.id].append(metric(run.score))
+    return {case_id: average(case_values)[0] for case_id, case_values in values.items()}
 
 
 def percentile(values: Sequence[float], percent: float) -> float:
@@ -69,11 +81,12 @@ def to_markdown(report: EvalReport) -> str:
         f"- Code: `{report.git_commit}`{changes}",
         f"- Model: `{report.llm.model}` ({report.llm.provider}), temperature {report.llm.temperature:g}, "
         f"thinking {'on' if report.llm.thinking else 'off'}",
-        f"- Runs: {len(report.runs)}, one per case",
+        f"- Runs: {_run_count(report)}",
         "",
         "## Summary",
         "",
-        "Each case has the same weight. `Cases` is how many had a value for that metric.",
+        "Each case has the same weight: repeated runs of a case are averaged first. `Cases` is how many had "
+        "a value for that metric.",
         "",
         "| Metric | Average | Cases |",
         "|---|---|---|",
@@ -104,21 +117,34 @@ def to_markdown(report: EvalReport) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _run_count(report: EvalReport) -> str:
+    cases = len({run.case.id for run in report.runs})
+    if len(report.runs) == cases:
+        return f"{cases}, one per case"
+    return f"{len(report.runs)}, {cases} cases with {len(report.runs) / cases:g} runs each"
+
+
+def _run_name(run: CaseRun) -> str:
+    return run.case.id if run.seed is None else f"{run.case.id} (seed {run.seed})"
+
+
 def _quality_rows(report: EvalReport) -> list[str]:
     rows = []
     for name, get in QUALITY_METRICS:
-        mean, count = average([get(run.score) for run in report.runs])
-        rows.append(f"| {name} | {_percent(mean)} | {count} of {len(report.runs)} |")
+        values = value_by_case(report.runs, get)
+        mean, count = average(list(values.values()))
+        rows.append(f"| {name} | {_percent(mean)} | {count} of {len(values)} |")
     return rows
 
 
 def _group_rows(report: EvalReport) -> list[str]:
     rows = []
     for tag in CaseTag:
-        scores = [run.score for run in report.runs if run.case.tag == tag]
-        if scores:
-            averages = [_percent(average([get(s) for s in scores])[0]) for _, get in QUALITY_METRICS]
-            rows.append(f"| {tag} | {len(scores)} | {' | '.join(averages)} |")
+        runs = [run for run in report.runs if run.case.tag == tag]
+        if runs:
+            by_case = [value_by_case(runs, get) for _, get in QUALITY_METRICS]
+            averages = [_percent(average(list(values.values()))[0]) for values in by_case]
+            rows.append(f"| {tag} | {len(by_case[0])} | {' | '.join(averages)} |")
     return rows
 
 
@@ -139,7 +165,7 @@ def _cost_rows(report: EvalReport) -> list[str]:
 def _score_row(run: CaseRun) -> str:
     s = run.score
     cells = [
-        run.case.id,
+        _run_name(run),
         _yes_no(s.valid_output),
         _percent(s.item_recall),
         _percent(s.item_precision),
@@ -156,7 +182,7 @@ def _score_row(run: CaseRun) -> str:
 def _answer(run: CaseRun) -> list[str]:
     """What was expected next to what came back, to read the failures."""
     case, estimate = run.case, run.result.estimate
-    lines = ["", f"### {case.id}", "", f"> {case.scope.description} ({case.scope.region})", ""]
+    lines = ["", f"### {_run_name(run)}", "", f"> {case.scope.description} ({case.scope.region})", ""]
     lines += [
         f"- Expected: {' or '.join(sorted(item.codes))}, quantity {item.quantity:.2f}"
         for item in case.expected_items

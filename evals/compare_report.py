@@ -2,8 +2,8 @@
 
 from collections.abc import Sequence
 
-from compare import PairedDifference, pair_cases, paired_difference, value_by_case
-from report import QUALITY_METRICS, EvalReport, average, percentile
+from compare import PairedDifference, pair_cases, paired_difference
+from report import QUALITY_METRICS, EvalReport, average, percentile, value_by_case
 
 # Below this no interval is shown. With 2 equal cases its width is 0, which looks like certainty.
 MIN_CASES = 10

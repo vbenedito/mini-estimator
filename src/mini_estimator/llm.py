@@ -24,6 +24,7 @@ class LLMSettings(BaseModel):
     temperature: float = Field(default=0, ge=0, le=2)  # 0 = least variation between runs
     context_tokens: int = Field(default=8192, gt=0)  # fixed, so a long run is not cut silently
     thinking: bool = False  # off for latency (ADR 0002)
+    seed: int | None = None  # with temperature > 0, the same seed repeats the same random choices
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "LLMSettings":
@@ -43,6 +44,7 @@ def _build_ollama(settings: LLMSettings) -> BaseChatModel:
         temperature=settings.temperature,
         num_ctx=settings.context_tokens,
         reasoning=settings.thinking,
+        seed=settings.seed,
         base_url=os.getenv("OLLAMA_HOST") or None,
         validate_model_on_init=True,  # a model that was not pulled fails here, not mid-run
     )
