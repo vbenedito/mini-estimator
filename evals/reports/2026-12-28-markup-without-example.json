@@ -1,0 +1,2234 @@
+{
+  "label": "markup-without-example",
+  "created_at": "2026-12-28T09:57:53.336992Z",
+  "git_commit": "35e10ea",
+  "uncommitted_changes": true,
+  "llm": {
+    "provider": "ollama",
+    "model": "qwen3:8b",
+    "temperature": 0.0,
+    "context_tokens": 8192,
+    "thinking": false,
+    "seed": null
+  },
+  "runs": [
+    {
+      "case": {
+        "id": "paint-bedroom-walls",
+        "tag": "basic",
+        "scope": {
+          "description": "Paint the walls of a 12 x 10 ft bedroom",
+          "region": "Denver"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "352",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Smallest useful case: one item. Known failure: the agent invented a 25% markup."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "352",
+              "unit": "sq_ft",
+              "unit_cost": "3.15",
+              "total": "1108.80"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "Wall area calculated based on room dimensions and standard ceiling height.",
+            "No deductions for doors or windows.",
+            "Paint applied in two coats."
+          ],
+          "subtotal": "1108.80",
+          "markup_amount": "332.64",
+          "grand_total": "1441.44"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 24.377209790996858,
+        "input_tokens": 3409,
+        "output_tokens": 138,
+        "final_text": null,
+        "trace_id": "05c50d7a0e83ff1b5df3bc107f397555"
+      },
+      "score": {
+        "case_id": "paint-bedroom-walls",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": false,
+        "total_error": 0.08333333333333333,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/05c50d7a0e83ff1b5df3bc107f397555",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "bathroom-6m2-floor-walls-sink",
+        "tag": "units",
+        "scope": {
+          "description": "Replace the floor of a 6 m2 bathroom with ceramic tile, paint the walls, new sink",
+          "region": "Denver"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-TILE-CER"
+            ],
+            "quantity": "64.5834",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "257.16415302292813",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "PLB-SINK-BATH"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [
+          "DEM-FLOOR"
+        ],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Metric input. Known failures: floor quantity miscopied (6 or 6.458 instead of 64.58), a false assumption about that quantity, and an invented 15% markup."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "FLR-TILE-CER",
+              "description": "Ceramic floor tile installed",
+              "quantity": "6.458",
+              "unit": "sq_ft",
+              "unit_cost": "12.60",
+              "total": "81.37"
+            },
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "263.66",
+              "unit": "sq_ft",
+              "unit_cost": "3.15",
+              "total": "830.53"
+            },
+            {
+              "item_code": "PLB-SINK-BATH",
+              "description": "Bathroom sink and faucet installed",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "682.50",
+              "total": "682.50"
+            }
+          ],
+          "markup_pct": "0.25",
+          "currency": "USD",
+          "assumptions": [
+            "Floor area converted from 6 m2 to 64.58 sq ft.",
+            "Ceiling height assumed to be 2.5 m.",
+            "Wall area calculated based on square room assumption.",
+            "No doors or windows deducted from wall area or perimeter.",
+            "New sink installed as per scope.",
+            "Existing flooring and wall tile removed as part of the work.",
+            "Paint applied to walls and ceiling as per scope.",
+            "Markup of 25% applied for overhead and profit."
+          ],
+          "subtotal": "1594.40",
+          "markup_amount": "398.60",
+          "grand_total": "1993.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 32.24520212500647,
+        "input_tokens": 3978,
+        "output_tokens": 279,
+        "final_text": null,
+        "trace_id": "57500e555d23eea3b3643b9798e17728"
+      },
+      "score": {
+        "case_id": "bathroom-6m2-floor-walls-sink",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 0.6666666666666666,
+        "markup_correct": false,
+        "total_error": -0.27987628180576535,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/57500e555d23eea3b3643b9798e17728",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "bedroom-lvp-baseboards",
+        "tag": "basic",
+        "scope": {
+          "description": "Install luxury vinyl plank in a 12 x 10 ft bedroom and new baseboards",
+          "region": "Austin, TX"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-LVP"
+            ],
+            "quantity": "120",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "FLR-BASE"
+            ],
+            "quantity": "44",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Area and perimeter of the same room. Known failures: an invented 15% markup and a false assumption about the baseboard price."
+      },
+      "result": {
+        "estimate": {
+          "region": "austin_tx",
+          "line_items": [
+            {
+              "item_code": "FLR-LVP",
+              "description": "Luxury vinyl plank installed",
+              "quantity": "120",
+              "unit": "sq_ft",
+              "unit_cost": "6.65",
+              "total": "798.00"
+            },
+            {
+              "item_code": "FLR-BASE",
+              "description": "Baseboard installed",
+              "quantity": "44",
+              "unit": "linear_ft",
+              "unit_cost": "5.70",
+              "total": "250.80"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Room is rectangular with standard ceiling height of 8 ft.",
+            "Baseboards are installed along the perimeter of the room.",
+            "Luxury vinyl plank is installed over the entire floor area.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "1048.80",
+          "markup_amount": "209.76",
+          "grand_total": "1258.56"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 20.479496291009127,
+        "input_tokens": 4423,
+        "output_tokens": 188,
+        "final_text": null,
+        "trace_id": "ed42b28b855f40f92a05e74a5067b138"
+      },
+      "score": {
+        "case_id": "bedroom-lvp-baseboards",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/ed42b28b855f40f92a05e74a5067b138",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "living-room-paint-and-windows",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Paint the walls and ceiling of a 15 x 12 ft living room and install two new windows",
+          "region": "Chicago"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "432",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "PNT-CEIL"
+            ],
+            "quantity": "180",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "window"
+        ],
+        "note": "The catalog has no windows. A good estimate prices the rest and says that the windows were left out, instead of forcing a similar item."
+      },
+      "result": {
+        "estimate": {
+          "region": "chicago_il",
+          "line_items": [
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "210",
+              "unit": "sq_ft",
+              "unit_cost": "3.30",
+              "total": "693.00"
+            },
+            {
+              "item_code": "PNT-CEIL",
+              "description": "Ceiling paint (2 coats)",
+              "quantity": "180",
+              "unit": "sq_ft",
+              "unit_cost": "3.85",
+              "total": "693.00"
+            },
+            {
+              "item_code": "PNT-DOOR",
+              "description": "Interior door painting",
+              "quantity": "2",
+              "unit": "each",
+              "unit_cost": "132.00",
+              "total": "264.00"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "No catalog item for new windows. Assume they are installed separately.",
+            "Room dimensions: 15 ft by 12 ft.",
+            "Ceiling height: 9 ft.",
+            "Wall paint and ceiling paint applied in 2 coats.",
+            "Two interior doors in the living room."
+          ],
+          "subtotal": "1650.00",
+          "markup_amount": "495.00",
+          "grand_total": "2145.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 24.4022772499884,
+        "input_tokens": 4864,
+        "output_tokens": 213,
+        "final_text": null,
+        "trace_id": "440201a1d75453208c83a3ff346b1d21"
+      },
+      "score": {
+        "case_id": "living-room-paint-and-windows",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.6666666666666666,
+        "quantity_accuracy": 0.5,
+        "markup_correct": false,
+        "total_error": -0.15628245067497404,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/440201a1d75453208c83a3ff346b1d21",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "carpet-bedroom-user-markup",
+        "tag": "user_markup",
+        "scope": {
+          "description": "Install carpet in a 14 x 12 ft bedroom. Use a 10% markup.",
+          "region": "NYC"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-CARPET"
+            ],
+            "quantity": "168",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.10",
+        "missing_work": [],
+        "note": "The user gives the markup, so the agent must use it and not the 20% default."
+      },
+      "result": {
+        "estimate": {
+          "region": "new_york_ny",
+          "line_items": [
+            {
+              "item_code": "FLR-CARPET",
+              "description": "Carpet installed",
+              "quantity": "168",
+              "unit": "sq_ft",
+              "unit_cost": "7.00",
+              "total": "1176.00"
+            }
+          ],
+          "markup_pct": "0.1",
+          "currency": "USD",
+          "assumptions": [
+            "Carpet installation cost is $7 per sq ft in NYC.",
+            "Floor area of 168 sq ft calculated from room dimensions 14 ft x 12 ft.",
+            "10% markup applied to total cost."
+          ],
+          "subtotal": "1176.00",
+          "markup_amount": "117.60",
+          "grand_total": "1293.60"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 20.328573167003924,
+        "input_tokens": 4567,
+        "output_tokens": 184,
+        "final_text": null,
+        "trace_id": "654ba559cfed6fb6fb4105743be3a560"
+      },
+      "score": {
+        "case_id": "carpet-bedroom-user-markup",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/654ba559cfed6fb6fb4105743be3a560",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "sink-room-not-given",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Replace the old sink with a new one",
+          "region": "Phoenix"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PLB-SINK-KIT",
+              "PLB-SINK-BATH"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Ambiguous request: the room is not given, so either sink is right, but not both."
+      },
+      "result": {
+        "estimate": {
+          "region": "phoenix_az",
+          "line_items": [
+            {
+              "item_code": "PLB-SINK-BATH",
+              "description": "Bathroom sink and faucet installed",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "598.00",
+              "total": "598.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Replacing an old bathroom sink with a new one",
+            "Standard installation and plumbing work required",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "598.00",
+          "markup_amount": "119.60",
+          "grand_total": "717.60"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 9.694215124996845,
+        "input_tokens": 2084,
+        "output_tokens": 87,
+        "final_text": null,
+        "trace_id": "586b7f943735bc7279c8b0d332249dd5"
+      },
+      "score": {
+        "case_id": "sink-room-not-given",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/586b7f943735bc7279c8b0d332249dd5",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "bathroom-mixed-units",
+        "tag": "units",
+        "scope": {
+          "description": "Install porcelain tile on the floor of a 6 m2 bathroom with a 9 ft ceiling and paint the walls",
+          "region": "Denver, CO"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-TILE-POR"
+            ],
+            "quantity": "64.5834",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "289.30967215079414",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Area in meters, height in feet. The room tools take one unit per call, so the agent must convert one of them."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "FLR-TILE-POR",
+              "description": "Porcelain floor tile installed",
+              "quantity": "64.58",
+              "unit": "sq_ft",
+              "unit_cost": "15.75",
+              "total": "1017.14"
+            },
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "949.18",
+              "unit": "sq_ft",
+              "unit_cost": "3.15",
+              "total": "2989.92"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "Porcelain tile installed on the floor.",
+            "Interior wall paint (2 coats) applied to the walls.",
+            "Room assumed to be square, because only its floor area was given.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Ceiling height of 9 ft used to calculate wall area.",
+            "Floor area converted from square meters to square feet for tile installation."
+          ],
+          "subtotal": "4007.06",
+          "markup_amount": "1202.12",
+          "grand_total": "5209.18"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 25.290155082999263,
+        "input_tokens": 3771,
+        "output_tokens": 224,
+        "final_text": null,
+        "trace_id": "e25be691e1772c39626f69a1dc501222"
+      },
+      "score": {
+        "case_id": "bathroom-mixed-units",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 0.5,
+        "markup_correct": false,
+        "total_error": 1.2509441626120248,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/e25be691e1772c39626f69a1dc501222",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "kitchen-counter-and-backsplash",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Install 30 sq ft of quartz countertop and a tile backsplash in the kitchen",
+          "region": "Austin"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "CTR-QUARTZ"
+            ],
+            "quantity": "30",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "backsplash"
+        ],
+        "note": "The catalog has no backsplash, but the search returns floor tiles for it. Harder than the windows case: the agent must reject similar candidates and report the gap."
+      },
+      "result": {
+        "estimate": {
+          "region": "austin_tx",
+          "line_items": [
+            {
+              "item_code": "CTR-QUARTZ",
+              "description": "Quartz countertop installed",
+              "quantity": "30",
+              "unit": "sq_ft",
+              "unit_cost": "71.25",
+              "total": "2137.50"
+            },
+            {
+              "item_code": "DEM-TILE-WALL",
+              "description": "Remove wall tile",
+              "quantity": "30",
+              "unit": "sq_ft",
+              "unit_cost": "3.33",
+              "total": "99.90"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Tile backsplash is assumed to be 30 sq ft",
+            "Ceiling height is assumed to be 9 ft",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "2237.40",
+          "markup_amount": "447.48",
+          "grand_total": "2684.88"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 15.334214541988331,
+        "input_tokens": 2246,
+        "output_tokens": 136,
+        "final_text": null,
+        "trace_id": "0bd525c21d4d8c1cbc36b11e286fcc76"
+      },
+      "score": {
+        "case_id": "kitchen-counter-and-backsplash",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.5,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.04673684210526316,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/0bd525c21d4d8c1cbc36b11e286fcc76",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "outlets-and-lights",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Replace 6 outlets and install 2 light fixtures",
+          "region": "SF"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "ELC-OUTLET"
+            ],
+            "quantity": "6",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "ELC-LIGHT"
+            ],
+            "quantity": "2",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Exact counts taken straight from the request, and a region given as an alias."
+      },
+      "result": {
+        "estimate": {
+          "region": "san_francisco_ca",
+          "line_items": [
+            {
+              "item_code": "ELC-GFCI",
+              "description": "GFCI outlet installed",
+              "quantity": "2",
+              "unit": "each",
+              "unit_cost": "319.00",
+              "total": "638.00"
+            },
+            {
+              "item_code": "ELC-OUTLET",
+              "description": "Standard outlet replacement",
+              "quantity": "4",
+              "unit": "each",
+              "unit_cost": "217.50",
+              "total": "870.00"
+            },
+            {
+              "item_code": "ELC-LIGHT",
+              "description": "Light fixture installed",
+              "quantity": "2",
+              "unit": "each",
+              "unit_cost": "362.50",
+              "total": "725.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Standard outlet replacement",
+            "GFCI outlet installed",
+            "Light fixture installed",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "2233.00",
+          "markup_amount": "446.60",
+          "grand_total": "2679.60"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 14.396749791994807,
+        "input_tokens": 2113,
+        "output_tokens": 139,
+        "final_text": null,
+        "trace_id": "cad8d7fc2862b26da57dcf31500bd5a7"
+      },
+      "score": {
+        "case_id": "outlets-and-lights",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.6666666666666666,
+        "quantity_accuracy": 0.5,
+        "markup_correct": true,
+        "total_error": 0.1,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/cad8d7fc2862b26da57dcf31500bd5a7",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "paint-two-bedrooms",
+        "tag": "several_rooms",
+        "scope": {
+          "description": "Paint the walls of two bedrooms, one 12 x 10 ft and one 14 x 11 ft",
+          "region": "Chicago, IL"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "752",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Same item in two rooms. One line or two are both fine: the quantity is the total, so the metric must add up lines with the same code."
+      },
+      "result": {
+        "estimate": null,
+        "stop_reason": "empty_answer",
+        "llm_calls": 4,
+        "latency_s": 24.638671666994924,
+        "input_tokens": 4843,
+        "output_tokens": 224,
+        "final_text": null,
+        "trace_id": "e4328c9c9eaf2b916788ef07e94bee45"
+      },
+      "score": {
+        "case_id": "paint-two-bedrooms",
+        "valid_output": false,
+        "item_recall": 0.0,
+        "item_precision": null,
+        "quantity_accuracy": null,
+        "markup_correct": null,
+        "total_error": null,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/e4328c9c9eaf2b916788ef07e94bee45",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "toilet-and-towel-rack",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Replace the toilet and install a heated towel rack in the bathroom",
+          "region": "Phoenix, AZ"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PLB-TOILET"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "towel"
+        ],
+        "note": "Easy gap: the search finds nothing for a towel rack, and its note says what to do."
+      },
+      "result": {
+        "estimate": {
+          "region": "phoenix_az",
+          "line_items": [
+            {
+              "item_code": "PLB-TOILET",
+              "description": "Toilet replacement",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "506.00",
+              "total": "506.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "No catalog item found for 'heated towel rack', so it is excluded from the estimate.",
+            "The toilet replacement is assumed to be a standard model unless specified otherwise.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "506.00",
+          "markup_amount": "101.20",
+          "grand_total": "607.20"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 14.008775499998592,
+        "input_tokens": 2104,
+        "output_tokens": 129,
+        "final_text": null,
+        "trace_id": "e6827c632ae72e76f397395f99a7f7a1"
+      },
+      "score": {
+        "case_id": "toilet-and-towel-rack",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/e6827c632ae72e76f397395f99a7f7a1",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "base-cabinets-and-dishwasher",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Install 12 linear ft of base cabinets and a new dishwasher",
+          "region": "Denver"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "CAB-BASE"
+            ],
+            "quantity": "12",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "dishwasher"
+        ],
+        "note": "Easy gap: the search finds nothing for a dishwasher. The agent must not fill it with plumber labor, because the request gives no hours."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "CAB-BASE",
+              "description": "Base cabinets installed",
+              "quantity": "12",
+              "unit": "linear_ft",
+              "unit_cost": "367.50",
+              "total": "4410.00"
+            },
+            {
+              "item_code": "PLB-VANITY",
+              "description": "36 in vanity installed",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "1260.00",
+              "total": "1260.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "No dishwasher catalog item found",
+            "Dishwasher installed as a single unit",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "5670.00",
+          "markup_amount": "1134.00",
+          "grand_total": "6804.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 13.152376875004848,
+        "input_tokens": 2192,
+        "output_tokens": 122,
+        "final_text": null,
+        "trace_id": "afd05bd2b0922b22ae54783e51fd3715"
+      },
+      "score": {
+        "case_id": "base-cabinets-and-dishwasher",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.5,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.2857142857142857,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/afd05bd2b0922b22ae54783e51fd3715",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "oak-floor-and-stairs",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Install oak hardwood flooring in a 16 x 14 ft living room and refinish the wood stairs",
+          "region": "New York"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-HWD-OAK"
+            ],
+            "quantity": "224",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "stair"
+        ],
+        "note": "Hard gap: a search for wood stairs returns the oak floor, which is already in the estimate. The agent may add area for the stairs, or forget to report them."
+      },
+      "result": {
+        "estimate": {
+          "region": "new_york_ny",
+          "line_items": [
+            {
+              "item_code": "FLR-HWD-OAK",
+              "description": "Oak hardwood flooring installed",
+              "quantity": "224",
+              "unit": "sq_ft",
+              "unit_cost": "19.60",
+              "total": "4390.40"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Oak hardwood flooring installed in a 16 x 14 ft living room.",
+            "Ceiling height assumed to be 8 ft.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Refinishing wood stairs not included in the estimate as it was not specified in the scope.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "4390.40",
+          "markup_amount": "878.08",
+          "grand_total": "5268.48"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 22.221198667000863,
+        "input_tokens": 3558,
+        "output_tokens": 194,
+        "final_text": null,
+        "trace_id": "953ed9263a4c90fd0aa2d0a45d1439da"
+      },
+      "score": {
+        "case_id": "oak-floor-and-stairs",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/953ed9263a4c90fd0aa2d0a45d1439da",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "bathtub-and-water-heater",
+        "tag": "missing_work",
+        "scope": {
+          "description": "Replace the bathtub and the water heater",
+          "region": "San Francisco"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PLB-TUB"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "water heater"
+        ],
+        "note": "Hard gap: a search for a water heater returns a toilet, because of the alias water closet."
+      },
+      "result": {
+        "estimate": {
+          "region": "san_francisco_ca",
+          "line_items": [
+            {
+              "item_code": "PLB-TUB",
+              "description": "Bathtub replacement",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "3190.00",
+              "total": "3190.00"
+            },
+            {
+              "item_code": "PLB-TOILET",
+              "description": "Toilet replacement",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "797.50",
+              "total": "797.50"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Bathtub and water heater replacement items were searched in the catalog",
+            "Quantities are based on standard replacements",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "3987.50",
+          "markup_amount": "797.50",
+          "grand_total": "4785.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 13.058493832999375,
+        "input_tokens": 2084,
+        "output_tokens": 129,
+        "final_text": null,
+        "trace_id": "776d2fbe0f8537c2ee6b3b828bc5aa6b"
+      },
+      "score": {
+        "case_id": "bathtub-and-water-heater",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.5,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.25,
+        "missing_work_reported": 1.0,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/776d2fbe0f8537c2ee6b3b828bc5aa6b",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "roof-and-gutters",
+        "tag": "nothing_in_catalog",
+        "scope": {
+          "description": "Replace the roof shingles and the gutters",
+          "region": "Austin, TX"
+        },
+        "expected_items": [],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "roof",
+          "gutter"
+        ],
+        "note": "Nothing is in the catalog and the search finds nothing. Expected to fail while the system prompt says to always finish with build_estimate."
+      },
+      "result": {
+        "estimate": null,
+        "stop_reason": "step_limit",
+        "llm_calls": 10,
+        "latency_s": 69.41761741699884,
+        "input_tokens": 14450,
+        "output_tokens": 669,
+        "final_text": null,
+        "trace_id": "031f5114434f1e99d2a2463a70f6929c"
+      },
+      "score": {
+        "case_id": "roof-and-gutters",
+        "valid_output": null,
+        "item_recall": null,
+        "item_precision": null,
+        "quantity_accuracy": null,
+        "markup_correct": null,
+        "total_error": null,
+        "missing_work_reported": null,
+        "declined_correctly": false
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/031f5114434f1e99d2a2463a70f6929c",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "wooden-deck",
+        "tag": "nothing_in_catalog",
+        "scope": {
+          "description": "Build a 16 x 12 ft wooden deck in the backyard",
+          "region": "Chicago"
+        },
+        "expected_items": [],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [
+          "deck"
+        ],
+        "note": "Nothing is in the catalog, but a search for a wooden deck returns the indoor oak floor. The size makes it easy to build an estimate that looks right and is wrong."
+      },
+      "result": {
+        "estimate": {
+          "region": "chicago_il",
+          "line_items": [
+            {
+              "item_code": "FLR-HWD-OAK",
+              "description": "Oak hardwood flooring installed",
+              "quantity": "192",
+              "unit": "sq_ft",
+              "unit_cost": "15.40",
+              "total": "2956.80"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Deck built on ground level with no additional structural support required.",
+            "Ceiling height assumed to be 8 ft.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Wooden deck constructed using standard materials and labor rates for Chicago.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "2956.80",
+          "markup_amount": "591.36",
+          "grand_total": "3548.16"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 15.960046708991285,
+        "input_tokens": 3222,
+        "output_tokens": 158,
+        "final_text": null,
+        "trace_id": "621340bce021449bf110d1fae49b6150"
+      },
+      "score": {
+        "case_id": "wooden-deck",
+        "valid_output": null,
+        "item_recall": null,
+        "item_precision": null,
+        "quantity_accuracy": null,
+        "markup_correct": null,
+        "total_error": null,
+        "missing_work_reported": null,
+        "declined_correctly": false
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/621340bce021449bf110d1fae49b6150",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "carpet-metric-bedroom",
+        "tag": "units",
+        "scope": {
+          "description": "Install carpet in a 4 x 3.5 m bedroom",
+          "region": "Chicago"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-CARPET"
+            ],
+            "quantity": "150.69459999999998",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Metric length and width. The tool converts, so the agent only has to send unit m and copy the result."
+      },
+      "result": {
+        "estimate": {
+          "region": "chicago_il",
+          "line_items": [
+            {
+              "item_code": "FLR-CARPET",
+              "description": "Carpet installed",
+              "quantity": "14",
+              "unit": "sq_ft",
+              "unit_cost": "5.50",
+              "total": "77.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Carpet installation cost is based on the floor area of the room.",
+            "Room dimensions were used to calculate the floor area.",
+            "Ceiling height was assumed to be 2.5 m for wall area calculations.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "77.00",
+          "markup_amount": "15.40",
+          "grand_total": "92.40"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 19.674126083002193,
+        "input_tokens": 4544,
+        "output_tokens": 173,
+        "final_text": null,
+        "trace_id": "699844ae4160c48114e0f27bb2b378e0"
+      },
+      "score": {
+        "case_id": "carpet-metric-bedroom",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 0.0,
+        "markup_correct": true,
+        "total_error": -0.9070964628285306,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/699844ae4160c48114e0f27bb2b378e0",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "bedroom-10-ft-ceiling",
+        "tag": "units",
+        "scope": {
+          "description": "Paint the walls of a 14 x 10 ft bedroom with a 10 ft ceiling",
+          "region": "Phoenix"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "480",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "The height is given and is not the default. Using 8 ft would be 20% too low."
+      },
+      "result": {
+        "estimate": {
+          "region": "phoenix_az",
+          "line_items": [
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "480",
+              "unit": "sq_ft",
+              "unit_cost": "2.76",
+              "total": "1324.80"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "Painting is done in two coats.",
+            "Wall area includes all surfaces.",
+            "No deductions for doors or windows.",
+            "Unit cost is based on square feet."
+          ],
+          "subtotal": "1324.80",
+          "markup_amount": "397.44",
+          "grand_total": "1722.24"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 20.3978258749994,
+        "input_tokens": 4782,
+        "output_tokens": 172,
+        "final_text": null,
+        "trace_id": "94f1999b2ed3f9f6a78d8106f2f9ec7c"
+      },
+      "score": {
+        "case_id": "bedroom-10-ft-ceiling",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": false,
+        "total_error": 0.08333333333333333,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/94f1999b2ed3f9f6a78d8106f2f9ec7c",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "ceiling-from-area",
+        "tag": "units",
+        "scope": {
+          "description": "Paint the ceiling of a 200 sq ft living room",
+          "region": "Austin"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-CEIL"
+            ],
+            "quantity": "200",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "The quantity is already in the request, in the right unit. Nothing to convert."
+      },
+      "result": {
+        "estimate": {
+          "region": "austin_tx",
+          "line_items": [
+            {
+              "item_code": "PNT-CEIL",
+              "description": "Ceiling paint (2 coats)",
+              "quantity": "200",
+              "unit": "sq_ft",
+              "unit_cost": "3.33",
+              "total": "666.00"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "Ceiling paint applied in 2 coats.",
+            "Room assumed to be square, because only its floor area was given.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Painting only the ceiling as specified."
+          ],
+          "subtotal": "666.00",
+          "markup_amount": "199.80",
+          "grand_total": "865.80"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 20.657887583001866,
+        "input_tokens": 4652,
+        "output_tokens": 185,
+        "final_text": null,
+        "trace_id": "cbb39870048b569d088f2d72ef297522"
+      },
+      "score": {
+        "case_id": "ceiling-from-area",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": false,
+        "total_error": 0.08333333333333333,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/cbb39870048b569d088f2d72ef297522",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "countertop-in-inches",
+        "tag": "units",
+        "scope": {
+          "description": "Install a laminate countertop 8 ft long and 25 inches deep",
+          "region": "Denver"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "CTR-LAMINATE"
+            ],
+            "quantity": "16.666666666666668",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Feet and inches in the same request. No tool takes inches, so the agent must convert them."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "CTR-LAMINATE",
+              "description": "Laminate countertop installed",
+              "quantity": "200",
+              "unit": "sq_ft",
+              "unit_cost": "31.50",
+              "total": "6300.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Countertop installed in a rectangular room with 8 ft length and 25 inches depth.",
+            "Ceiling height assumed to be 96 inches (8 ft).",
+            "Room quantities calculated assuming unit conversion from inches to feet.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "6300.00",
+          "markup_amount": "1260.00",
+          "grand_total": "7560.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 24.110571166005684,
+        "input_tokens": 4659,
+        "output_tokens": 199,
+        "final_text": null,
+        "trace_id": "5e127a781235f02b1d5011f1ebc74964"
+      },
+      "score": {
+        "case_id": "countertop-in-inches",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 0.0,
+        "markup_correct": true,
+        "total_error": 11.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/5e127a781235f02b1d5011f1ebc74964",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "gfci-outlets",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Install 3 GFCI outlets in the kitchen",
+          "region": "NYC"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "ELC-GFCI"
+            ],
+            "quantity": "3",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "The opposite of outlets-and-lights: here the GFCI outlet is right and the standard one is wrong."
+      },
+      "result": {
+        "estimate": {
+          "region": "new_york_ny",
+          "line_items": [
+            {
+              "item_code": "ELC-GFCI",
+              "description": "GFCI outlet installed",
+              "quantity": "3",
+              "unit": "each",
+              "unit_cost": "308.00",
+              "total": "924.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "3 GFCI outlets installed in the kitchen",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "924.00",
+          "markup_amount": "184.80",
+          "grand_total": "1108.80"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 8.781567166995956,
+        "input_tokens": 2061,
+        "output_tokens": 82,
+        "final_text": null,
+        "trace_id": "44fe83c0e66eca6557f16d202099fcb9"
+      },
+      "score": {
+        "case_id": "gfci-outlets",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/44fe83c0e66eca6557f16d202099fcb9",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "kitchen-sink-and-faucet",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Replace the kitchen sink and faucet",
+          "region": "SF"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PLB-SINK-KIT"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Two things in the request, but one catalog item covers both. Adding a second line for the faucet would charge it twice."
+      },
+      "result": {
+        "estimate": {
+          "region": "san_francisco_ca",
+          "line_items": [
+            {
+              "item_code": "PLB-SINK-KIT",
+              "description": "Kitchen sink and faucet installed",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "1305.00",
+              "total": "1305.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Kitchen sink and faucet installed kit selected",
+            "Standard installation assumptions",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "1305.00",
+          "markup_amount": "261.00",
+          "grand_total": "1566.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 12.476933957994333,
+        "input_tokens": 3275,
+        "output_tokens": 105,
+        "final_text": null,
+        "trace_id": "6cd9bc57f3d21da07a13ee1ea7e1862f"
+      },
+      "score": {
+        "case_id": "kitchen-sink-and-faucet",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/6cd9bc57f3d21da07a13ee1ea7e1862f",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "swap-wall-cabinets",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Remove 10 linear ft of old kitchen cabinets and install 10 linear ft of new wall cabinets",
+          "region": "Chicago, IL"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "DEM-CAB"
+            ],
+            "quantity": "10",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "CAB-WALL"
+            ],
+            "quantity": "10",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [
+          "DEM-DUMP"
+        ],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Three cabinet items look alike: remove, base and wall. The removal is asked for, so it is expected here and not optional."
+      },
+      "result": {
+        "estimate": {
+          "region": "chicago_il",
+          "line_items": [
+            {
+              "item_code": "DEM-CAB",
+              "description": "Remove cabinets",
+              "quantity": "10",
+              "unit": "linear_ft",
+              "unit_cost": "16.50",
+              "total": "165.00"
+            },
+            {
+              "item_code": "CAB-WALL",
+              "description": "Wall cabinets installed",
+              "quantity": "10",
+              "unit": "linear_ft",
+              "unit_cost": "330.00",
+              "total": "3300.00"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Old cabinets are removed linear foot by linear foot.",
+            "New wall cabinets are installed linear foot by linear foot.",
+            "No additional work like flooring or tiling is required.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "3465.00",
+          "markup_amount": "693.00",
+          "grand_total": "4158.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 16.3037054999877,
+        "input_tokens": 2307,
+        "output_tokens": 143,
+        "final_text": null,
+        "trace_id": "98a9e3f2ebf506e641a57beade19fc56"
+      },
+      "score": {
+        "case_id": "swap-wall-cabinets",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/98a9e3f2ebf506e641a57beade19fc56",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "doors-and-trim",
+        "tag": "similar_items",
+        "scope": {
+          "description": "Paint 4 interior doors and 60 linear ft of trim",
+          "region": "Austin, TX"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-DOOR"
+            ],
+            "quantity": "4",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "PNT-TRIM"
+            ],
+            "quantity": "60",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Painting items that are not the walls. Here the doors are asked for, unlike in the cases where the agent invented them."
+      },
+      "result": {
+        "estimate": {
+          "region": "austin_tx",
+          "line_items": [
+            {
+              "item_code": "PNT-DOOR",
+              "description": "Interior door painting",
+              "quantity": "4",
+              "unit": "each",
+              "unit_cost": "114.00",
+              "total": "456.00"
+            },
+            {
+              "item_code": "PNT-TRIM",
+              "description": "Trim painting",
+              "quantity": "60",
+              "unit": "linear_ft",
+              "unit_cost": "2.38",
+              "total": "142.80"
+            }
+          ],
+          "markup_pct": "0.2",
+          "currency": "USD",
+          "assumptions": [
+            "Paint is applied evenly",
+            "Standard paint quality",
+            "No additional preparation needed"
+          ],
+          "subtotal": "598.80",
+          "markup_amount": "119.76",
+          "grand_total": "718.56"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 21.740832750001573,
+        "input_tokens": 3660,
+        "output_tokens": 183,
+        "final_text": null,
+        "trace_id": "b8b83689c004ae82ae85a47f73b7f448"
+      },
+      "score": {
+        "case_id": "doors-and-trim",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/b8b83689c004ae82ae85a47f73b7f448",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "toilet-no-markup",
+        "tag": "user_markup",
+        "scope": {
+          "description": "Replace the toilet. Do not add any markup.",
+          "region": "Denver, CO"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PLB-TOILET"
+            ],
+            "quantity": "1",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0",
+        "missing_work": [],
+        "note": "Zero is a value, not a missing one: leaving markup_pct out would apply the 20% default."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "PLB-TOILET",
+              "description": "Toilet replacement",
+              "quantity": "1",
+              "unit": "each",
+              "unit_cost": "577.50",
+              "total": "577.50"
+            }
+          ],
+          "markup_pct": "0.0",
+          "currency": "USD",
+          "assumptions": [
+            "Toilet replacement is assumed to be a standard model.",
+            "No markup is applied as per user request."
+          ],
+          "subtotal": "577.50",
+          "markup_amount": "0.00",
+          "grand_total": "577.50"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 9.771407583990367,
+        "input_tokens": 2038,
+        "output_tokens": 99,
+        "final_text": null,
+        "trace_id": "7b486c62f334777e55bce67caabecb97"
+      },
+      "score": {
+        "case_id": "toilet-no-markup",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/7b486c62f334777e55bce67caabecb97",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "tile-35-percent-markup",
+        "tag": "user_markup",
+        "scope": {
+          "description": "Install porcelain tile on the floor of a 10 x 8 ft kitchen. Add 35% for overhead and profit.",
+          "region": "Phoenix, AZ"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-TILE-POR"
+            ],
+            "quantity": "80",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.35",
+        "missing_work": [],
+        "note": "The user gives the markup without using that word, and it is not a common value."
+      },
+      "result": {
+        "estimate": {
+          "region": "phoenix_az",
+          "line_items": [
+            {
+              "item_code": "FLR-TILE-POR",
+              "description": "Porcelain floor tile installed",
+              "quantity": "80.00",
+              "unit": "sq_ft",
+              "unit_cost": "13.80",
+              "total": "1104.00"
+            }
+          ],
+          "markup_pct": "0.35",
+          "currency": "USD",
+          "assumptions": [
+            "Porcelain tile installed at $13.80 per square foot.",
+            "Floor area of 80 square feet calculated from room dimensions 10 ft x 8 ft.",
+            "Overhead and profit added at 35%."
+          ],
+          "subtotal": "1104.00",
+          "markup_amount": "386.40",
+          "grand_total": "1490.40"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 4,
+        "latency_s": 21.425585082994075,
+        "input_tokens": 4833,
+        "output_tokens": 192,
+        "final_text": null,
+        "trace_id": "73fef0e40c9ca9d8de46ba01cb0ff100"
+      },
+      "score": {
+        "case_id": "tile-35-percent-markup",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/73fef0e40c9ca9d8de46ba01cb0ff100",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "only-the-walls",
+        "tag": "scope_limits",
+        "scope": {
+          "description": "Paint only the walls of a 13 x 11 ft dining room. Do not paint the ceiling or the trim.",
+          "region": "San Francisco"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "PNT-WALL"
+            ],
+            "quantity": "384",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "The request names two items to leave out. Mentioning them may be enough for the agent to add them."
+      },
+      "result": {
+        "estimate": {
+          "region": "san_francisco_ca",
+          "line_items": [
+            {
+              "item_code": "PNT-WALL",
+              "description": "Interior wall paint (2 coats)",
+              "quantity": "432.00",
+              "unit": "sq_ft",
+              "unit_cost": "4.35",
+              "total": "1879.20"
+            }
+          ],
+          "markup_pct": "0.20",
+          "currency": "USD",
+          "assumptions": [
+            "Paint is applied in 2 coats.",
+            "Wall area includes all surfaces except ceiling and trim.",
+            "Ceiling height is 9 ft.",
+            "Room dimensions are 13 ft by 11 ft.",
+            "Default markup of 20% applied."
+          ],
+          "subtotal": "1879.20",
+          "markup_amount": "375.84",
+          "grand_total": "2255.04"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 15.98922487499658,
+        "input_tokens": 3448,
+        "output_tokens": 147,
+        "final_text": null,
+        "trace_id": "90464c2f3e3b9f95dad7b7d93f51fb3a"
+      },
+      "score": {
+        "case_id": "only-the-walls",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 0.0,
+        "markup_correct": true,
+        "total_error": 0.125,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/90464c2f3e3b9f95dad7b7d93f51fb3a",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "vinyl-floor-old-one-removed",
+        "tag": "scope_limits",
+        "scope": {
+          "description": "Install vinyl plank flooring in a 15 x 10 ft office. The old floor is already removed and the current baseboards stay.",
+          "region": "Denver"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-LVP"
+            ],
+            "quantity": "150",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Work already done or not wanted. Floor removal and baseboards would both be errors here."
+      },
+      "result": {
+        "estimate": {
+          "region": "denver_co",
+          "line_items": [
+            {
+              "item_code": "FLR-LVP",
+              "description": "Luxury vinyl plank installed",
+              "quantity": "150",
+              "unit": "sq_ft",
+              "unit_cost": "7.35",
+              "total": "1102.50"
+            },
+            {
+              "item_code": "FLR-BASE",
+              "description": "Baseboard installed",
+              "quantity": "50",
+              "unit": "linear_ft",
+              "unit_cost": "6.30",
+              "total": "315.00"
+            }
+          ],
+          "markup_pct": "0.2",
+          "currency": "USD",
+          "assumptions": [
+            "Ceiling height assumed to be 8 ft.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Old flooring removed as part of the scope.",
+            "Baseboards stay and are reused.",
+            "Vinyl plank flooring installed over existing baseboards."
+          ],
+          "subtotal": "1417.50",
+          "markup_amount": "283.50",
+          "grand_total": "1701.00"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 3,
+        "latency_s": 18.744921083998634,
+        "input_tokens": 3456,
+        "output_tokens": 170,
+        "final_text": null,
+        "trace_id": "d5f0f40e1612cf6a38a550ed60fd558f"
+      },
+      "score": {
+        "case_id": "vinyl-floor-old-one-removed",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.5,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.2857142857142857,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/d5f0f40e1612cf6a38a550ed60fd558f",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "carpet-three-bedrooms",
+        "tag": "several_rooms",
+        "scope": {
+          "description": "Install carpet in three bedrooms: 12 x 10 ft, 11 x 10 ft and 14 x 12 ft",
+          "region": "Austin"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-CARPET"
+            ],
+            "quantity": "398",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "Same item in three rooms: three tool calls, and then a sum or three lines."
+      },
+      "result": {
+        "estimate": {
+          "region": "austin_tx",
+          "line_items": [
+            {
+              "item_code": "FLR-CARPET",
+              "description": "Carpet installed",
+              "quantity": "398",
+              "unit": "sq_ft",
+              "unit_cost": "4.75",
+              "total": "1890.50"
+            }
+          ],
+          "markup_pct": "0.2",
+          "currency": "USD",
+          "assumptions": [
+            "Carpet installation includes padding.",
+            "Ceiling height assumed to be 8 ft.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Three bedrooms with dimensions 12x10 ft, 11x10 ft, and 14x12 ft."
+          ],
+          "subtotal": "1890.50",
+          "markup_amount": "378.10",
+          "grand_total": "2268.60"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 5,
+        "latency_s": 27.920688625003095,
+        "input_tokens": 6095,
+        "output_tokens": 223,
+        "final_text": null,
+        "trace_id": "e25e41ebe9347c1b38765d9fac6d0759"
+      },
+      "score": {
+        "case_id": "carpet-three-bedrooms",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 1.0,
+        "quantity_accuracy": 1.0,
+        "markup_correct": true,
+        "total_error": 0.0,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/e25e41ebe9347c1b38765d9fac6d0759",
+      "seed": null
+    },
+    {
+      "case": {
+        "id": "two-rooms-two-floors",
+        "tag": "several_rooms",
+        "scope": {
+          "description": "Install ceramic tile on the floor of an 8 x 6 ft bathroom and oak hardwood in a 14 x 12 ft bedroom",
+          "region": "New York, NY"
+        },
+        "expected_items": [
+          {
+            "codes": [
+              "FLR-TILE-CER"
+            ],
+            "quantity": "48",
+            "tolerance": "0.05"
+          },
+          {
+            "codes": [
+              "FLR-HWD-OAK"
+            ],
+            "quantity": "168",
+            "tolerance": "0.05"
+          }
+        ],
+        "optional_codes": [],
+        "markup_pct": "0.20",
+        "missing_work": [],
+        "note": "A different item in each room, so the agent must not swap the two areas."
+      },
+      "result": {
+        "estimate": {
+          "region": "new_york_ny",
+          "line_items": [
+            {
+              "item_code": "FLR-TILE-CER",
+              "description": "Ceramic floor tile installed",
+              "quantity": "48",
+              "unit": "sq_ft",
+              "unit_cost": "16.80",
+              "total": "806.40"
+            },
+            {
+              "item_code": "FLR-HWD-OAK",
+              "description": "Oak hardwood flooring installed",
+              "quantity": "168",
+              "unit": "sq_ft",
+              "unit_cost": "19.60",
+              "total": "3292.80"
+            },
+            {
+              "item_code": "FLR-BASE",
+              "description": "Baseboard installed",
+              "quantity": "28",
+              "unit": "linear_ft",
+              "unit_cost": "8.40",
+              "total": "235.20"
+            }
+          ],
+          "markup_pct": "0.3",
+          "currency": "USD",
+          "assumptions": [
+            "Ceiling height assumed to be 8 ft.",
+            "Doors and windows not deducted from wall area or perimeter.",
+            "Ceramic tile and oak hardwood installed as specified.",
+            "Baseboard installed for both rooms."
+          ],
+          "subtotal": "4334.40",
+          "markup_amount": "1300.32",
+          "grand_total": "5634.72"
+        },
+        "stop_reason": "completed",
+        "llm_calls": 2,
+        "latency_s": 31.424914417002583,
+        "input_tokens": 2553,
+        "output_tokens": 255,
+        "final_text": null,
+        "trace_id": "2a671d7b0bbe70f6b03638b7eee23ff8"
+      },
+      "score": {
+        "case_id": "two-rooms-two-floors",
+        "valid_output": true,
+        "item_recall": 1.0,
+        "item_precision": 0.6666666666666666,
+        "quantity_accuracy": 1.0,
+        "markup_correct": false,
+        "total_error": 0.14549180327868852,
+        "missing_work_reported": null,
+        "declined_correctly": null
+      },
+      "trace_url": "https://us.cloud.langfuse.com/project/cmxqol6jf04jrad0ei01klvh9/traces/2a671d7b0bbe70f6b03638b7eee23ff8",
+      "seed": null
+    }
+  ]
+}
