@@ -50,6 +50,11 @@ def seeds_for(repeats: int, temperature: float) -> list[int | None]:
     return list(range(repeats))
 
 
+def report_files(name: str) -> tuple[Path, Path]:
+    """The JSON and Markdown files. Not Path.with_suffix: it would cut "qwen3.5-9b" at the dot."""
+    return REPORTS_DIR / f"{name}.json", REPORTS_DIR / f"{name}.md"
+
+
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -74,9 +79,9 @@ def main() -> None:
     except ValueError as error:
         sys.exit(str(error))
     now = datetime.now(UTC)
-    path = REPORTS_DIR / f"{now:%Y-%m-%d}-{args.label}"
-    if path.with_suffix(".json").exists():
-        sys.exit(f"{path}.json already exists. Choose another label: old reports are the comparison.")
+    json_file, markdown_file = report_files(f"{now:%Y-%m-%d}-{args.label}")
+    if json_file.exists():
+        sys.exit(f"{json_file} already exists. Choose another label: old reports are the comparison.")
     langfuse = get_client()
     if not langfuse.auth_check():
         sys.exit("Langfuse auth failed: check the keys and LANGFUSE_BASE_URL in .env")
@@ -103,9 +108,9 @@ def main() -> None:
         langfuse.flush()
 
     REPORTS_DIR.mkdir(exist_ok=True)
-    path.with_suffix(".json").write_text(report.model_dump_json(indent=2) + "\n")
-    path.with_suffix(".md").write_text(to_markdown(report))
-    print(f"report: {path}.md")
+    json_file.write_text(report.model_dump_json(indent=2) + "\n")
+    markdown_file.write_text(to_markdown(report))
+    print(f"report: {markdown_file}")
 
 
 if __name__ == "__main__":
