@@ -15,12 +15,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class LLMSettings(BaseModel):
-    """Everything that defines how we call the LLM. Defaults are the ones chosen in S01 and S04."""
+    """Everything that defines how we call the LLM. Defaults: ADR 0002, ADR 0007 and ADR 0013."""
 
     model_config = ConfigDict(frozen=True)
 
     provider: str = "ollama"
-    model: str = "qwen3:8b"
+    model: str = "qwen3.5:9b"
     temperature: float = Field(default=0, ge=0, le=2)  # 0 = least variation between runs
     context_tokens: int = Field(default=8192, gt=0)  # fixed, so a long run is not cut silently
     thinking: bool = False  # off for latency (ADR 0002)

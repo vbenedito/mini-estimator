@@ -7,7 +7,7 @@ from mini_estimator.llm import LLMSettings, UnknownProviderError, get_chat_model
 
 def test_defaults_when_the_environment_is_empty():
     settings = LLMSettings.from_env({})
-    assert (settings.provider, settings.model) == ("ollama", "qwen3:8b")
+    assert (settings.provider, settings.model) == ("ollama", "qwen3.5:9b")
     assert (settings.temperature, settings.context_tokens, settings.thinking) == (0, 8192, False)
 
 

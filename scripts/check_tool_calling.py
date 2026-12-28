@@ -72,7 +72,7 @@ def check_tool_call(tool_calls: list[Any] | None, case: Case) -> tuple[bool, str
 
 def run(runs: int, think: bool) -> float:
     load_dotenv()
-    model = os.getenv("LLM_MODEL", "qwen3:8b")
+    model = os.getenv("LLM_MODEL", "qwen3.5:9b")
     client = ollama.Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
     print(f"model={model} think={think} runs={runs}\n")
 
@@ -99,7 +99,7 @@ def run(runs: int, think: bool) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--think", action="store_true", help="enable qwen3 thinking mode")
+    parser.add_argument("--think", action="store_true", help="enable thinking mode")
     args = parser.parse_args()
     rate = run(args.runs, args.think)
     print("GO" if rate >= 0.8 else "NO-GO")

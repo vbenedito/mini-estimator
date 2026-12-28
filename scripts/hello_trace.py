@@ -25,7 +25,7 @@ def main() -> None:
     if not langfuse.auth_check():
         sys.exit("Langfuse auth failed: check the keys and LANGFUSE_BASE_URL in .env")
 
-    model = os.getenv("LLM_MODEL", "qwen3:8b")
+    model = os.getenv("LLM_MODEL", "qwen3.5:9b")
     client = ollama.Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
     messages = [{"role": "user", "content": "Say hello to the Mini Estimator project in one sentence."}]
 
