@@ -223,7 +223,7 @@ def build_estimate(
     Args:
         region: City as the user wrote it, e.g. "Denver" or "Denver, CO".
         items: One entry per line of the estimate.
-        markup_pct: Overhead and profit as a fraction (0.15 = 15%). Omit it unless the user gave one.
+        markup_pct: Overhead and profit as a fraction from 0 to 1. Omit it unless the user gave one.
         assumptions: Everything assumed to fill gaps in the scope.
     """
     if not items:
