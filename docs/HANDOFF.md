@@ -1,9 +1,11 @@
 # Handoff
 
 ## Current state
-- S00 to S09 done: conventions, environment, domain models, tools, agent v0, catalog search, eval cases, metrics, a
-  baseline on 30 cases, and an experiment runner with its first experiment.
-- Model: `qwen3:8b` via Ollama, thinking off. Change it with `LLM_MODEL` in `.env` (ADR 0002, ADR 0007).
+- S00 to S10 done: conventions, environment, domain models, tools, agent v0, catalog search, eval cases, metrics, a
+  baseline on 30 cases, an experiment runner, and a comparison of two local models.
+- Model: `qwen3.5:9b` via Ollama, thinking off. Change it with `LLM_MODEL` in `.env` (ADR 0002, ADR 0007, ADR 0013). It takes
+  about 8 GB of the 16 GB. `qwen3:8b` is still installed.
+- Only free local models: Vinicius does not want a paid API for now.
 - Langfuse cloud works (US region). `.env` is filled by Vinicius.
 - Domain code in `src/mini_estimator/`:
   - `models.py`: `Scope`, `CatalogItem`, `LineItem`, `Estimate`. Money is `Decimal`; totals are computed fields.
@@ -17,29 +19,29 @@
 - Try it: `uv run python scripts/run_agent.py "Paint the walls of a 12 x 10 ft bedroom" "Denver"`.
 - Data: `data/catalog.csv` (31 items, with search aliases), `data/regions.csv` (6 regions). Synthetic.
   `data/pricing.db` is git-ignored: build it with `uv run python scripts/build_pricing_db.py`.
-- Evals in `evals/` (ADR 0009, ADR 0010, ADR 0011, ADR 0012):
+- Evals in `evals/` (ADR 0009, ADR 0010, ADR 0011, ADR 0012, ADR 0013):
   - `case_format.py` and `cases.py` (`CASES`, 30 cases, each with a tag).
-  - `scoring.py`: `score_run(case, result) -> CaseScore`. `report.py`: averages, groups and Markdown.
+  - `scoring.py`: `score_run(case, result) -> CaseScore`, `fully_right`, `invented_markup`. `report.py`: averages, groups and Markdown.
   - `run_evals.py <label> [--case ID] [--temperature T --repeats N]`: runs the cases and saves
     `evals/reports/<date>-<label>.md` and `.json`. Repeating needs a temperature above 0.
   - `run_compare.py <report A> <report B>`: paired differences with a bootstrap interval, saved as `compare-A-vs-B.md`.
-- **Current numbers:** `evals/reports/2026-12-27-assumptions-list-schema.md`. Valid output 93%, precision 87%, markup accuracy
-  65%, declined 0 of 2, 10 of 30 cases right in every metric. This is the A of the next experiment.
-- Before the fix: `evals/reports/2026-12-26-baseline-30-cases.md`. A full run takes about 15 minutes.
+- **Current numbers:** `evals/reports/2026-12-28-model-qwen3.5-9b.md`. Fully right 23 of 30, valid output 89%, precision 100%,
+  quantity 94%, markup accuracy 100%, declined 0 of 2. This is the A of the next experiment.
+- Same code with `qwen3:8b`: `evals/reports/2026-12-28-markup-without-example.md`. A full run takes about 15 minutes.
+- "Fully right" and "Invented markup" are only in the Markdown of the last report. For the older ones, `run_compare.py` computes them.
 - The S07 report has only the 10 original cases. Never compare its averages with the 30-case ones.
-- `uv run pytest`: 278 passing.
+- `uv run pytest`: 304 passing.
 
-## Known agent failures (measured, not fixed; details in sessions 008 and 009)
-- **Invented markup**, 9 of 26 finished runs. `markup_pct` reaches the LLM as `{}`, because Ollama's client drops the type
-  `float | None`. Same defect as `assumptions` had. Not proven to be the cause.
-- **A similar item in place of missing work**: dishwasher as vanity, water heater as toilet, backsplash as tile removal.
-- **Loop on an error**: `swap-wall-cabinets` sends items with quantity 0 and repeats the same call until the step limit.
-- **One lost tool call left**: `paint-two-bedrooms`.
+## Known agent failures with `qwen3.5:9b` (measured, not fixed; details in session 010)
+- **Search loop**, 4 of 30 cases, all with work that the catalog does not have. `search_catalog` returns a similar but wrong item
+  ("water heater" gives a toilet), the model rejects it and repeats the search until the step limit. The note "leave this work
+  out and say so in the assumptions" is only sent when nothing at all is found, and the prompt does not say when to stop.
 - **No valid way to decline** a request with nothing in the catalog: the prompt forbids text and `build_estimate` refuses an
-  empty list.
-- Wrong measurements: inches as feet, feet as meters, 6.458 instead of 64.58, square meters as square feet.
-- Items nobody asked for: baseboards, doors, GFCI outlets, or a similar item in place of missing work.
-- False assumptions, not measured by code. "Missing work reported" is also too generous (session 009).
+  empty list. `roof-and-gutters` loops and `wooden-deck` is priced as oak floor.
+- `bathroom-mixed-units`: the 9 ft ceiling was used as 9 m, because the floor area is in m2.
+- `paint-two-bedrooms`: 752 sq ft for both rooms, plus 400 for one of them again.
+- "Missing work reported" is too generous (session 009).
+- The failures of `qwen3:8b` (invented markup, similar items, lost tool calls) are in sessions 008 to 010.
 
 ## Notes for the next agent
 - Working mode (see AGENTS.md): small pieces, explain the "why" of each, wait for Vinicius's OK.
@@ -47,7 +49,8 @@
 - Ask Vinicius before committing or pushing.
 - Tool docstrings, signatures and errors, and `SYSTEM_PROMPT`, are what the LLM sees. Changing them is a
   prompt change.
-- `| None` in a tool parameter reaches the LLM without a type. `tests/test_tool_schemas.py` checks what is sent.
+- `| None` in a tool parameter reaches the LLM without a type. Use `OptionalNumber`. `tests/test_tool_schemas.py` checks it.
+- An example value in a tool description can be copied as an answer (session 010).
 - A new tool goes in `tools.py` and in `TOOL_FUNCTIONS` in `agent.py`. `ValueError` goes back to the LLM;
   any other error stops the run.
 - Work out expected quantities from the request, never from an agent's answer. Never change a case only to
@@ -64,15 +67,15 @@
 ```
 We are working on ~/projects/mini-estimator. Read AGENTS.md and docs/HANDOFF.md first, and follow them.
 
-Task: session S10 (model/provider comparison) from docs/ROADMAP.md.
-- Decide with me first: do we fix `markup_pct` in the tool schema before comparing models (one small experiment, same defect as
-  `assumptions` in session 009), or compare the models with the agent as it is? Explain what each order would teach us.
-- Propose which models to compare: local vs local, or local vs a cheap API. Check that a local one fits in 16 GB, and look up
-  current prices and tool calling support. A paid API needs my OK and a cost estimate before any call.
-- Decide with me: one run at temperature 0, or repeated runs with seeds. Say what each one measures.
-- Choose the main metric and write what we expect before the run. Compare in pairs with evals/run_compare.py.
-- Check what each provider really sends to the model about our tools. The schema is prompt.
-- Do not change a case to make a model pass. Never overwrite a saved report.
+Task: session S10a (the search loop) from docs/ROADMAP.md.
+- With qwen3.5:9b, 4 of 30 cases with work that the catalog does not have reach the step limit (docs/sessions/010-model-comparison.md).
+  Look at the 4 runs first and confirm that they have the same cause: only one was replayed.
+- Propose ways to fix it and what each one would teach us. For example: a rule in the prompt about when to stop, a note in the result
+  of search_catalog, or a guardrail in code for repeated calls. Decide with me, and change one thing at a time.
+- Decide with me if a valid way to decline (nothing in the catalog) belongs to this session or to another one.
+- Choose the main metric and write what we expect before the run. A = evals/reports/2026-12-28-model-qwen3.5-9b.json.
+- Check that the cases without missing work do not get worse.
+- Only free local models. Do not change a case to make the agent pass. Never overwrite a saved report.
 
 Propose the design and the open decisions first, before writing code. Go in small pieces, explain each one
 to me in Portuguese (briefly, I ask when I want more), and wait for my OK between pieces.

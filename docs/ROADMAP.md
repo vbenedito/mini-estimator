@@ -17,7 +17,8 @@ One session = one chat window. Check items as they are done.
 
 ## Week 3 - Experiments and story
 - [x] S09 Experiment runner: repeated runs, bootstrap CI, A vs B report. First experiment: the lost tool call, fixed (see ADR 0012)
-- [ ] S10 Model/provider comparison (local vs local, or local vs cheap API). Decide first: fix `markup_pct` before it, or not (session 009)
+- [x] S10 Model comparison, local vs local: `qwen3.5:9b` replaces `qwen3:8b`. Before it, two small experiments on `markup_pct` (see ADR 0013)
+- [ ] S10a Experiment: the search loop on work that the catalog does not have (4 of 30 cases reach the step limit, session 010)
 - [ ] S10b API + user screen: FastAPI (`POST /estimate`, `POST /feedback` -> Langfuse score) serving one static page (form, estimate table, trace link, thumbs up/down + comment). Agent builds the UI; see ADR 0004
 - [ ] S11 "Customer bug" drill (start from a thumbs-down coming from the UI): diagnose, fix, measure
 - [ ] S12 Final README write-up + interview talking points

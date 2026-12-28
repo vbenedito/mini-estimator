@@ -22,3 +22,6 @@ Anthropic is a config change.
 - Default to **thinking off** for latency; thinking on is a candidate experiment for S10.
 - Seen: the model sometimes adds a state to the region ("Denver" -> "Denver, CO"). Tools must normalize regions.
 - `gemma3:270m` is too small for tool calling; not used.
+
+## Update 2026-12-28 (S10): new default model
+- `qwen3.5:9b` replaces `qwen3:8b`. See ADR 0013.
