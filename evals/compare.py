@@ -14,7 +14,6 @@ from collections.abc import Callable, Sequence
 from pydantic import BaseModel, ConfigDict
 
 from report import CaseRun, percentile, value_by_case
-from scoring import CaseScore
 
 RESAMPLES = 10_000
 SEED = 0  # the same two reports must always give the same interval
@@ -48,7 +47,7 @@ class PairedDifference(BaseModel):
 
 
 def pair_cases(
-    runs_a: Sequence[CaseRun], runs_b: Sequence[CaseRun], metric: Callable[[CaseScore], float | None]
+    runs_a: Sequence[CaseRun], runs_b: Sequence[CaseRun], metric: Callable[[CaseRun], float | None]
 ) -> list[CasePair]:
     """Put A and B side by side. A case without a value on one side has no difference and is left out."""
     _check_same_cases(runs_a, runs_b)

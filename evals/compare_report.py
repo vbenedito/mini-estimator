@@ -7,11 +7,11 @@ from report import QUALITY_METRICS, EvalReport, average, percentile, value_by_ca
 
 # Below this no interval is shown. With 2 equal cases its width is 0, which looks like certainty.
 MIN_CASES = 10
-LOWER_IS_BETTER = {"Total cost error (absolute)"}
+LOWER_IS_BETTER = {"Invented markup", "Total cost error (absolute)"}
 NEEDS_ESTIMATE = [
     (name, get)
     for name, get in QUALITY_METRICS
-    if name not in {"Valid output", "Item recall", "Declined correctly"}
+    if name not in {"Fully right", "Valid output", "Item recall", "Declined correctly"}
 ]
 
 
@@ -45,7 +45,7 @@ def comparison_markdown(a: EvalReport, b: EvalReport) -> str:
         "",
         "## Estimates that exist only in A or only in B",
         "",
-        "They have no pair, so they are not in the summary (except in valid output and recall). "
+        "They have no pair, so they are not in the summary (except in fully right, valid output and recall). "
         "New estimates can show mistakes that a failed run was hiding.",
         "",
         *_one_side_section(a, b),

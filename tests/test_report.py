@@ -110,7 +110,7 @@ def test_the_header_says_how_many_runs_each_case_had() -> None:
 
 def test_groups_have_their_own_averages() -> None:
     text = to_markdown(make_report(make_run(352), make_run(None, case_id="other")))
-    assert "| basic | 2 | 50.0% | 50.0% | 100.0% |" in text
+    assert "| basic | 2 | 50.0% | 50.0% | 50.0% | 100.0% |" in text
     assert "| units |" not in text  # a group without runs is left out
 
 
@@ -127,6 +127,7 @@ def test_a_declined_run_shows_its_text_and_stays_out_of_the_other_averages() -> 
     )
     declined = CaseRun(case=case, result=result, score=score_run(case, result))
     text = to_markdown(make_report(make_run(352), declined))
+    assert "| Fully right | 100.0% | 2 of 2 |" in text  # the only quality metric that covers both
     assert "| Valid output | 100.0% | 1 of 2 |" in text
     assert "| Declined correctly | 100.0% | 1 of 2 |" in text
     assert "- Text: The catalog has no roof." in text

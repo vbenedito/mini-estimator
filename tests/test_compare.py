@@ -16,8 +16,8 @@ def make_run(case_number: int, recall: float | None) -> CaseRun:
     return CaseRun(case=case, result=result, score=CaseScore(case_id=case.id, item_recall=recall))
 
 
-def recall(score: CaseScore) -> float | None:
-    return score.item_recall
+def recall(run: CaseRun) -> float | None:
+    return run.score.item_recall
 
 
 def make_pairs(fixed: int, broken: int, equal: int) -> list[CasePair]:

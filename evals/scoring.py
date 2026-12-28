@@ -18,6 +18,7 @@ from mini_estimator.agent import AgentResult, StopReason
 from mini_estimator.models import Estimate, to_cents
 from mini_estimator.pricing_data import load_catalog, regional_cost
 from mini_estimator.regions import load_regions, normalize_region
+from mini_estimator.tools import DEFAULT_MARKUP_NOTE, DEFAULT_MARKUP_PCT
 
 # room_quantities returns "Doors and windows not deducted from wall area", and the agent copies it or
 # rewrites it ("all surfaces except doors and windows"). That line is about measuring, so it must not
@@ -62,6 +63,27 @@ def score_run(case: EvalCase, result: AgentResult) -> CaseScore:
         total_error=_total_error(case, estimate),
         missing_work_reported=_missing_work_reported(case, estimate),
     )
+
+
+def fully_right(score: CaseScore) -> bool:
+    """True if every score that applies to the case is perfect.
+
+    It has a value for every case, also for a run without an estimate. The total error is not checked:
+    it follows from the other scores, and a quantity inside its tolerance can still move it a little.
+    """
+    rates = score.model_dump(exclude={"case_id", "total_error"}, exclude_none=True).values()
+    return bool(rates) and all(rate == 1 for rate in rates)
+
+
+def invented_markup(case: EvalCase, result: AgentResult) -> bool | None:
+    """True if the LLM sent a markup that the user did not give, even if it equals the default.
+
+    build_estimate adds a note when it applies the default. No note means that the value came from the LLM.
+    A case counts as "the user gave one" when its expected markup is not the default.
+    """
+    if result.estimate is None or not case.expects_estimate or case.markup_pct != DEFAULT_MARKUP_PCT:
+        return None
+    return DEFAULT_MARKUP_NOTE not in result.estimate.assumptions
 
 
 def _rate(part: int, whole: int) -> float | None:

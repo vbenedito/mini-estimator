@@ -8,12 +8,13 @@ from decimal import Decimal
 import pytest
 from case_format import EvalCase
 from cases import CASES
-from scoring import CaseScore, score_run
+from scoring import CaseScore, fully_right, invented_markup, score_run
 
 from mini_estimator.agent import AgentResult, StopReason
 from mini_estimator.models import Estimate, LineItem, Scope
 from mini_estimator.pricing_data import load_catalog, regional_cost
 from mini_estimator.regions import load_regions, normalize_region
+from mini_estimator.tools import DEFAULT_MARKUP_NOTE, build_estimate
 
 CATALOG = {item.code: item for item in load_catalog()}
 REGIONS = {region.key: region for region in load_regions()}
@@ -82,6 +83,55 @@ def test_a_run_without_estimate_has_zero_recall_and_no_other_score(reason: StopR
     result = AgentResult(estimate=None, stop_reason=reason, llm_calls=10, latency_s=1)
     score = score_run(make_case([WALLS], missing_work=["window"]), result)
     assert score == CaseScore(case_id="test-case", valid_output=False, item_recall=0)
+
+
+PERFECT = CaseScore(
+    case_id="c", valid_output=True, item_recall=1, item_precision=1, quantity_accuracy=1, markup_correct=True
+)
+
+
+@pytest.mark.parametrize(
+    ("score", "right"),
+    [
+        (PERFECT, True),
+        (PERFECT.model_copy(update={"total_error": 0.01}), True),  # a quantity inside its tolerance
+        (PERFECT.model_copy(update={"markup_correct": False}), False),
+        (PERFECT.model_copy(update={"item_precision": 0.5}), False),
+        (PERFECT.model_copy(update={"missing_work_reported": 0.0}), False),
+        (CaseScore(case_id="c", valid_output=False, item_recall=0), False),
+        (CaseScore(case_id="c", declined_correctly=True), True),
+        (CaseScore(case_id="c", declined_correctly=False), False),
+    ],
+)
+def test_fully_right_needs_every_score_that_applies(score: CaseScore, right: bool) -> None:
+    assert fully_right(score) is right
+
+
+@pytest.mark.parametrize(
+    ("markup", "assumptions", "invented"),
+    [
+        ("0.20", (DEFAULT_MARKUP_NOTE,), False),
+        ("0.30", (), True),
+        ("0.20", (), True),  # right by luck: the LLM sent the value of the default
+    ],
+)
+def test_a_markup_is_invented_when_our_code_did_not_add_it(
+    markup: str, assumptions: tuple[str, ...], invented: bool
+) -> None:
+    result = make_result([("PNT-WALL", 100)], markup, assumptions)
+    assert invented_markup(make_case([WALLS]), result) is invented
+
+
+def test_a_markup_given_by_the_user_is_never_invented() -> None:
+    assert invented_markup(make_case([WALLS], markup_pct="0.35"), make_result([("PNT-WALL", 100)], "0.35")) is None
+
+
+def test_the_real_tool_leaves_the_note_that_the_metric_looks_for() -> None:
+    lines = [{"item_code": "PNT-WALL", "quantity": 100}]
+    for markup, invented in ((None, False), (0.2, True)):
+        estimate = build_estimate("Denver", lines, markup)
+        result = AgentResult(estimate=estimate, stop_reason=StopReason.COMPLETED, llm_calls=1, latency_s=1)
+        assert invented_markup(make_case([WALLS]), result) is invented
 
 
 def test_a_missing_item_lowers_recall_only() -> None:

@@ -34,6 +34,7 @@ OptionalNumber = Annotated[float | None, WithJsonSchema({"type": "number"})]
 METERS_PER_FOOT = Decimal("0.3048")  # exact, by definition
 DEFAULT_HEIGHT_FT = Decimal("8")
 DEFAULT_MARKUP_PCT = Decimal("0.20")  # a starting point we chose, not market data
+DEFAULT_MARKUP_NOTE = f"Default markup of {DEFAULT_MARKUP_PCT:.0%} applied."  # the evals look for it
 MAX_SEARCH_RESULTS = 5
 
 
@@ -231,7 +232,7 @@ def build_estimate(
     assumptions = list(assumptions)  # a copy: the default list is shared between calls
     if markup_pct is None:
         markup = DEFAULT_MARKUP_PCT
-        assumptions.append(f"Default markup of {markup:.0%} applied.")
+        assumptions.append(DEFAULT_MARKUP_NOTE)
     elif 0 <= markup_pct <= 1:
         markup = Decimal(str(markup_pct))
     else:

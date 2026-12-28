@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from case_format import CaseTag, EvalCase
 from mini_estimator.agent import AgentResult
 from mini_estimator.llm import LLMSettings
-from scoring import CaseScore
+from scoring import CaseScore, fully_right, invented_markup
 
 
 class CaseRun(BaseModel):
@@ -45,12 +45,12 @@ def average(values: Sequence[float | None]) -> tuple[float | None, int]:
 
 
 def value_by_case(
-    runs: Sequence[CaseRun], metric: Callable[[CaseScore], float | None]
+    runs: Sequence[CaseRun], metric: Callable[[CaseRun], float | None]
 ) -> dict[str, float | None]:
     """One value per case. Repeated runs are averaged first: ten runs of a case are still one case."""
     values: dict[str, list[float | None]] = defaultdict(list)
     for run in runs:
-        values[run.case.id].append(metric(run.score))
+        values[run.case.id].append(metric(run))
     return {case_id: average(case_values)[0] for case_id, case_values in values.items()}
 
 
@@ -60,15 +60,18 @@ def percentile(values: Sequence[float], percent: float) -> float:
     return ordered[max(ceil(percent / 100 * len(ordered)), 1) - 1]
 
 
-QUALITY_METRICS: list[tuple[str, Callable[[CaseScore], float | None]]] = [
-    ("Valid output", lambda s: s.valid_output),
-    ("Item recall", lambda s: s.item_recall),
-    ("Item precision", lambda s: s.item_precision),
-    ("Quantity accuracy", lambda s: s.quantity_accuracy),
-    ("Markup accuracy", lambda s: s.markup_correct),
-    ("Missing work reported", lambda s: s.missing_work_reported),
-    ("Declined correctly", lambda s: s.declined_correctly),
-    ("Total cost error (absolute)", lambda s: None if s.total_error is None else abs(s.total_error)),
+# A metric reads the whole run, so one that is not in CaseScore can also be computed for old reports.
+QUALITY_METRICS: list[tuple[str, Callable[[CaseRun], float | None]]] = [
+    ("Fully right", lambda r: fully_right(r.score)),
+    ("Valid output", lambda r: r.score.valid_output),
+    ("Item recall", lambda r: r.score.item_recall),
+    ("Item precision", lambda r: r.score.item_precision),
+    ("Quantity accuracy", lambda r: r.score.quantity_accuracy),
+    ("Markup accuracy", lambda r: r.score.markup_correct),
+    ("Invented markup", lambda r: invented_markup(r.case, r.result)),
+    ("Missing work reported", lambda r: r.score.missing_work_reported),
+    ("Declined correctly", lambda r: r.score.declined_correctly),
+    ("Total cost error (absolute)", lambda r: None if r.score.total_error is None else abs(r.score.total_error)),
 ]
 
 
